@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { Profile } from "@/app/types/lifeengine";
 import { db } from "@/lib/utils/db";
+import { currentUserId } from "@/lib/auth";
 
 // Demo profiles for Custom GPT Actions (fallback for testing)
 const DEMO_PROFILES: Record<string, Profile> = {
@@ -75,27 +76,26 @@ function convertToApiProfile(dbProfile: any): Profile {
 
 export async function GET(
   _request: Request,
-  context: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
-  const { id } = context.params;
-
   try {
+    if (!(await currentUserId())) {
+      return NextResponse.json({ error: "Not signed in" }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
+    }
+    const { id } = await context.params;
     // First check if it's a demo profile
     if (DEMO_PROFILES[id]) {
-      console.log(`[v1/profiles] Returning demo profile: ${id}`);
-      return NextResponse.json(DEMO_PROFILES[id]);
+      return NextResponse.json(DEMO_PROFILES[id], { headers: { "Cache-Control": "private, no-store" } });
     }
 
     // Try to fetch real profile from database
-    console.log(`[v1/profiles] Fetching real profile from DB: ${id}`);
     const dbProfile = await db.getProfile(id);
 
     if (!dbProfile) {
-      console.log(`[v1/profiles] Profile not found: ${id}`);
       return NextResponse.json(
         { 
           error: "Profile not found", 
-          message: `No profile found with ID: ${id}. Available demo profiles: ritika-001, demo-002` 
+          message: "No profile found for this account" 
         }, 
         { status: 404 }
       );
@@ -103,13 +103,11 @@ export async function GET(
 
     // Convert to API format
     const apiProfile = convertToApiProfile(dbProfile);
-    console.log(`[v1/profiles] Returning real profile: ${id} (${apiProfile.name})`);
-    
-    return NextResponse.json(apiProfile);
-  } catch (error: any) {
-    console.error(`[v1/profiles] Error fetching profile ${id}:`, error);
+    return NextResponse.json(apiProfile, { headers: { "Cache-Control": "private, no-store" } });
+  } catch {
+    console.error("Error fetching profile");
     return NextResponse.json(
-      { error: "Internal server error", message: error.message },
+      { error: "Internal server error" },
       { status: 500 }
     );
   }
