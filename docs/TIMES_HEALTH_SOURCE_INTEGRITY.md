@@ -24,3 +24,6 @@ Verified source snapshot: 2026-12-05 (IST).
 - Secure authorised yoga class/attendance/subscription, race registration/payment/result, nutrition, provider availability/booking and entitlement APIs. Do not expose legacy backend until storage and consent security reviewed.
 - Separate genuinely native Android/iOS UI implementations and signed/device-verified packages; current Capacitor wrappers use the web UI.
 - Source asset audit, clinical review, privacy/terms, commercial/legal review, full end-to-end release acceptance.
+
+## Consumer engagement design rule (2026-12-05)
+The homepage must have one unified daily tracker and action hub, not two independent widgets. Progress, the next unfinished action, direct access to activities, and service search belong together. Never duplicate the recommended action in a separate card or require a user to discover a service before acting. Keep the daily hub compact, above the flagship cards. Preserve real self-reported progress; never fabricate activity or imply cross-device sync without accounts. Evaluate changes by time-to-action, action completion, repeat usage, D1/D7/D30 retention, and accessibility, not number of widgets. These are target measurement criteria, not measured uplift.
