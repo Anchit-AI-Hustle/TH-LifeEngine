@@ -1,16 +1,30 @@
 "use client";
-import {useEffect,useState} from "react";
-import Link from "next/link";
-import {Download,Activity,Footprints,Apple,HeartPulse} from "lucide-react";
-import styles from "./health.module.css";
-export default function InstallCTA({downloadPage=false}:{downloadPage?:boolean}){
- const [installed,setInstalled]=useState(false);
+import {useEffect,useState,type ComponentType} from "react";
+import {acquisitionAvailable,releaseFor,type VerifiedRelease} from "./acquisitionPolicy";
+type OrbitProps={section:string;release:VerifiedRelease;dismiss:()=>void};
+const dismissalKey="times-health-acquisition-dismissed-v1";
+export default function InstallCTA({section}:{section:string}){
+ const [release,setRelease]=useState<VerifiedRelease|null>(null);
+ const [Orbit,setOrbit]=useState<ComponentType<OrbitProps>|null>(null);
+ const [dismissed,setDismissed]=useState(false);
  useEffect(()=>{
-  const media=window.matchMedia("(display-mode: standalone)");
-  const refresh=()=>{const w=window as Window & {Capacitor?:{isNativePlatform?:()=>boolean;getPlatform?:()=>string}};setInstalled(Boolean(media.matches||(navigator as Navigator & {standalone?:boolean}).standalone||w.Capacitor?.isNativePlatform?.()||["ios","android"].includes(w.Capacitor?.getPlatform?.()??"")))};
-  refresh();media.addEventListener("change",refresh);window.addEventListener("pageshow",refresh);
-  return()=>{media.removeEventListener("change",refresh);window.removeEventListener("pageshow",refresh)};
- },[]);
- if(installed||downloadPage)return null;
- return <Link href="/get" className={styles.installTopCTA} data-install-top-cta aria-label="Get Times Health+ app"><span className={styles.installOrbit} aria-hidden="true"><span className={styles.orbitTrail}/><span className={styles.orbitIcons}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="4.4" r="2"/><path d="M12 8v6M4.2 10l7.8 3 7.8-3M12 14l-6 4.5c-1.1.8-.5 2.5.9 2.5h10.2c1.4 0 2-1.7.9-2.5L12 14Z"/></svg><Footprints/><Apple/><HeartPulse/></span></span><span>Get app</span><Download className={styles.installDownloadIcon} size={15} aria-hidden="true"/></Link>
+  if(!acquisitionAvailable||dismissed)return;
+  const coarse=matchMedia("(pointer: coarse)"),mobile=matchMedia("(max-width: 767px)"),standalone=matchMedia("(display-mode: standalone)"),fullscreen=matchMedia("(display-mode: fullscreen)");
+  let alive=true;
+  const refresh=()=>{
+   let stored=false;try{stored=localStorage.getItem(dismissalKey)==="1"}catch{stored=true}
+   const w=window as Window&{Capacitor?:{isNativePlatform?:()=>boolean;getPlatform?:()=>string};webkit?:{messageHandlers?:Record<string,unknown>}};
+   const native=Boolean(w.Capacitor?.isNativePlatform?.()||["ios","android"].includes(w.Capacitor?.getPlatform?.()??"")||w.webkit?.messageHandlers?.bridge);
+   const active=Boolean(document.querySelector('[data-session-state="running"],[data-game-player],[data-activity-active="true"]')||document.fullscreenElement||document.activeElement?.matches("input,select,textarea,[contenteditable=true]"));
+   const next=releaseFor({ua:navigator.userAgent,touchPoints:navigator.maxTouchPoints,coarse:coarse.matches,mobileLayout:mobile.matches,standalone:standalone.matches||fullscreen.matches||Boolean((navigator as Navigator&{standalone?:boolean}).standalone),native,dismissed:stored,active,section,hash:location.hash,visible:document.visibilityState==="visible"});
+   setRelease(next);if(next)void import("./HealthOrbit").then(m=>{if(alive)setOrbit(()=>m.default)}).catch(()=>{if(alive)setRelease(null)});
+  };
+  refresh();const media=[coarse,mobile,standalone,fullscreen];media.forEach(m=>m.addEventListener("change",refresh));
+  const events=["pageshow","hashchange","storage","resize"];events.forEach(e=>window.addEventListener(e,refresh));
+  const documentEvents=["visibilitychange","focusin","focusout","fullscreenchange"];documentEvents.forEach(e=>document.addEventListener(e,refresh));
+  const observer=new MutationObserver(refresh);observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["data-session-state","data-game-player","data-activity-active"]});
+  return()=>{alive=false;media.forEach(m=>m.removeEventListener("change",refresh));events.forEach(e=>window.removeEventListener(e,refresh));documentEvents.forEach(e=>document.removeEventListener(e,refresh));observer.disconnect()};
+ },[section,dismissed]);
+ if(!acquisitionAvailable||!Orbit||!release||dismissed)return null;
+ return <Orbit section={section} release={release} dismiss={()=>{setDismissed(true);setRelease(null);try{localStorage.setItem(dismissalKey,"1")}catch{}}}/>;
 }
