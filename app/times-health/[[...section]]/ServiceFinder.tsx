@@ -1,0 +1,11 @@
+"use client";
+import {useState} from "react";
+import Link from "next/link";
+import {Search,ArrowRight} from "lucide-react";
+import styles from "./health.module.css";
+type Service={slug:string;title:string;description:string;tag:string};
+const aliases:Record<string,string>={yoga:"class flexibility meditation mobility instructor",run:"marathon race registration running 5k 10k",diagnostics:"blood test lab thyroid diabetes sample pathology",checkups:"screening preventive annual full body dental eye",consultations:"doctor appointment physician specialist",parwah:"family parents child caregiver records",nutrition:"diet food meal",recovery:"physiotherapy injury",loosenup:"mental stress sleep calm meditation",play:"sport badminton cricket tennis",pharmacy:"medicine prescription refill",coverage:"insurance benefits offers",lifeengine:"routine reminder calendar"};
+export default function ServiceFinder({services}:{services:Service[]}){
+ const [q,setQ]=useState("");const terms=q.toLowerCase().trim().split(/\s+/).filter(Boolean);const hits=terms.length?services.filter(s=>terms.every(t=>(s.title+" "+s.description+" "+s.tag+" "+(aliases[s.slug]??"")).toLowerCase().includes(t))):[];
+ return <section className={styles.finder} aria-labelledby="finder-heading"><h2 id="finder-heading">What would you like to do today?</h2><div className={styles.searchField}><Search size={20} aria-hidden="true"/><input type="search" aria-label="Search health and wellness services" placeholder="Search yoga, marathons, blood tests..." value={q} onChange={e=>setQ(e.target.value)}/></div>{terms.length?<div role="region" aria-label="Search results"><p aria-live="polite">{hits.length?hits.length+" matching services":"No matching services. Try yoga, running, doctor or family."}</p>{hits.map(s=><Link className={styles.searchResult} key={s.slug} href={"/times-health/"+s.slug}><span><strong>{s.title}</strong><small>{s.description}</small></span><ArrowRight size={18}/></Link>)}</div>:<div className={styles.quickLinks}>{[["Find a class","yoga"],["Find a race","run"],["Get a blood test","diagnostics"],["Find a doctor","consultations"],["Care for family","parwah"]].map(([label,slug])=><Link key={slug} href={"/times-health/"+slug}>{label}<ArrowRight size={14}/></Link>)}</div>}</section>
+}
