@@ -1,0 +1,17 @@
+import {ArrowUpRight,Quote} from "lucide-react";
+import styles from "./health.module.css";
+const diet="https://timeshealthplus.com/TH/diet-plans";
+const run="https://timesofindia.indiatimes.com/india/times-internet-half-marathon-cxo-leadership-run-brings-together-top-executives-on-equal-footing/articleshow/130108043.cms";
+const yoga="https://timeshealthplus.com/TH/plans";
+const stories=[
+ {id:"radha",slug:"nutrition",name:"Radhakrishna",context:"Times Health+ diet programme",headline:"Support that travels with you",body:"Reported losing 3 kg over five weeks, feeling less tired and receiving dietary guidance even while travelling.",source:diet,sourceName:"Official diet programme testimonials"},
+ {id:"sonia",slug:"nutrition",name:"Sonia Goyal",context:"Times Health+ diet programme",headline:"Healthy eating became a habit",body:"Described how everyday home-cooked meals and regular follow-ups made her plan easier to sustain.",source:diet,sourceName:"Official diet programme testimonials"},
+ {id:"rajeshwari",slug:"nutrition",name:"Rajeshwari",context:"Times Health+ diet programme",headline:"A practical approach to eating",body:"Reported noticing weight loss after three weeks on a practical meal plan without strict dieting.",source:diet,sourceName:"Official diet programme testimonials"},
+ {id:"shrikant",slug:"run",name:"Shrikant Sharma",context:"Delhi 2026 · CXO Leadership Run",headline:"Back to running after eight years",body:"Recounted how the Times Group event helped him return to fitness after a long break.",source:run,sourceName:"Times of India · 9 April 2026"},
+ {id:"pankaj",slug:"run",name:"Pankaj Kumar",context:"Delhi 2026 · CXO Leadership Run",headline:"Support along the route",body:"Praised the event experience and the support team helping runners along the course.",source:run,sourceName:"Times of India · 9 April 2026"}
+] as const;
+export default function CommunityStories({slug="home"}:{slug?:string}){
+ const items=slug==="home"?[stories[0],stories[3],stories[1]]:stories.filter(s=>s.slug===slug);
+ if(!items.length&&slug!=="yoga")return null;
+ return <section className={styles.storySection} data-community-stories={slug}><div className={styles.sectionTitle}><div><p className={styles.eyebrow}>REAL PEOPLE · REAL EXPERIENCES</p><h2>{slug==="run"?"Stories from the starting line":slug==="nutrition"?"Real experiences with personalised diets":slug==="yoga"?"Meet the yoga community":"Everyday progress, real stories"}</h2></div></div>{items.length>0&&<div className={styles.storyGrid} data-layout="stories">{items.map(s=><article className={styles.storyCard} key={s.id}><span className={styles.storyType}><Quote size={17}/>{s.context}</span><h3>{s.headline}</h3><p>{s.body}</p><strong>{s.name}</strong><a href={s.source} target="_blank" rel="noopener noreferrer">{s.sourceName}<ArrowUpRight size={14}/></a></article>)}</div>}{(slug==="home"||slug==="yoga")&&<div className={styles.communityLink}><div><strong>Yoga member experiences</strong><p>See the original community stories in the official programme’s member section.</p></div><a href={yoga} target="_blank" rel="noopener noreferrer">View member stories <ArrowUpRight size={16}/></a></div>}<p className={styles.sourceNote}>These are summaries of publicly published experiences on the original platforms, not testimonials for this independent preview. Individual experiences vary; health outcomes are not guaranteed.</p></section>
+}
