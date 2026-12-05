@@ -9,6 +9,7 @@ import HomeExperience from "./HomeExperience";
 import MotionExperience from "./MotionExperience";
 import MediaImage from "./MediaImage";
 import WellnessMotion from "./WellnessMotion";
+import BoardReview from "./BoardReview";
 import ExploreExperience from "./ExploreExperience";
 import HealthModes from "./HealthModes";
 import GameGallery from "./GameGallery";
@@ -201,11 +202,12 @@ const nav = [{label:"Home",path:base,icon:Home},{label:"Yoga",path:base+"/yoga",
 const plans = [{name:"Free",detail:"Essential wellness tools and basic family care."},{name:"Prime Individual",detail:"Personal wellness programmes."},{name:"Prime Family",detail:"Family wellness programmes."},{name:"Corporate",detail:"Workplace wellness programmes."}];
 export async function generateMetadata({params}:{params:Promise<{section?:string[]}>}):Promise<Metadata>{
  const route=(await params).section??[];const section=route[0]??"home";const race=section==="run"?raceEditions.find(r=>r.slug===route[1]):undefined;const programme=section==="yoga"?yogaPrograms.find(p=>p.slug===route[1]):undefined;const product=products.find(p=>p.slug===section);const downloading=["get","install","download","ios","android"].includes(section);
- return {title:race?race.city+" "+race.year+" Half Marathon | Times Health+":programme?programme.name+" | Times Health+":downloading?"Download Times Health+ | Android & iPhone":section==="explore"?"Explore all services | Times Health+":product?product.title+" | Times Health+":"Times Health+ | Yoga, Running & Everyday Wellness",description:downloading?"Install the Times Health+ preview on your phone.":product?.description??"Explore yoga, marathon events and everyday wellness in one place.",robots:{index:false,follow:false}};
+ return {title:section==="case-study"?"Times Health+ | Product case study":section==="deck"?"Times Health+ | Executive presentation":race?race.city+" "+race.year+" Half Marathon | Times Health+":programme?programme.name+" | Times Health+":downloading?"Download Times Health+ | Android & iPhone":section==="explore"?"Explore all services | Times Health+":product?product.title+" | Times Health+":"Times Health+ | Yoga, Running & Everyday Wellness",description:downloading?"Install the Times Health+ preview on your phone.":product?.description??"Explore yoga, marathon events and everyday wellness in one place.",robots:{index:false,follow:false}};
 }
 export default async function TimesHealth({params}:{params:Promise<{section?:string[]}>}){
  const segments=(await params).section??[];
  const section=segments[0]??"home";
+ if(segments.length===1&&(section==="case-study"||section==="deck"))return <BoardReview mode={section}/>;
  const race=section==="run"?raceEditions.find(r=>r.slug===segments[1]):undefined;
  const programme=section==="yoga"?yogaPrograms.find(p=>p.slug===segments[1]):undefined;
  if(segments.length>2||(segments.length===2&&!race&&!programme))notFound();
