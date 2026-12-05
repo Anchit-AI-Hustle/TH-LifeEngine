@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { CSSProperties } from "react";
+import { Heart, HeartPulse, Activity, Footprints, Dumbbell, Apple, CalendarDays, Home, Compass, Download, Users, ArrowRight, ArrowLeft, Smartphone } from "lucide-react";
+import styles from "./health.module.css";
 
 const base = "/times-health";
 const products = [
@@ -12,27 +13,34 @@ const products = [
   { slug: "nutrition", title: "Nutrition", tag: "Food & habits", description: "Proposed household meal planning and grocery coordination. Integrated planner not yet available.", href: "", action: "" },
   { slug: "lifeengine", title: "LifeEngine", tag: "Personal wellness", description: "Existing wellness planner and habit tracker. Separate account and storage; healthcare release review pending.", href: "", action: "" }
 ];
-const shell: CSSProperties = { maxWidth: 1050, margin: "0 auto", padding: "clamp(16px, 4vw, 48px)", fontFamily: "system-ui, sans-serif", color: "#182d2a" };
-const card: CSSProperties = { border: "1px solid #dce7e4", borderRadius: 18, padding: 24, background: "#fff", minWidth: 0 };
-const button: CSSProperties = { display: "inline-flex", minHeight: 44, alignItems: "center", borderRadius: 10, padding: "10px 15px", background: "#204a44", color: "#fff", textDecoration: "none", fontWeight: 650 };
-export default async function TimesHealth({ params }: { params: Promise<{ section?: string[] }> }) {
-  const segments = (await params).section ?? [];
-  if (segments.length > 1) notFound();
-  const section = segments[0] ?? "home";
-  const product = products.find(p => p.slug === section);
-  if (!product && !["home", "mobile", "download", "ios", "android", "membership"].includes(section)) notFound();
-  const isDownload = ["download","ios","android"].includes(section);
-  return <main style={shell}>
-    <header style={{display:"flex", flexWrap:"wrap", alignItems:"center", justifyContent:"space-between", gap:16, paddingBottom:20, borderBottom:"1px solid #dce7e4"}}>
-      <Link href={base} style={{fontWeight:800, fontSize:23, color:"#204a44", textDecoration:"none"}}>Times Health+</Link>
-      <nav aria-label="Main navigation" style={{display:"flex", gap:16, flexWrap:"wrap", alignItems:"center"}}><Link href={base}>Home</Link><Link href={base+"/mobile"}>Mobile web</Link><Link href={base+"/membership"}>Membership</Link><Link href={base+"/download"}>Get the app</Link></nav>
-    </header>
-    <p style={{fontSize:13, margin:"18px 0", color:"#52645e"}}>Independent portfolio concept • Not an official Times Internet service • No healthcare data collected here</p>
-    {product ? <section style={card}><p>{product.tag}</p><h1 style={{fontSize:"clamp(30px,5vw,48px)"}}>{product.title}</h1><p>{product.description}</p>{product.href ? <p><a style={button} href={product.href}>{product.action}</a></p> : <p>Integrated functionality is not released on this site.</p>}<Link href={base}>Explore all verticals</Link></section> :
-    isDownload ? <section style={card}><h1>Get Times Health+</h1><p>Native iOS and Android builds are not yet available. Use the responsive web experience now; it is not a native app or a verified installable PWA.</p><div style={{display:"flex", gap:12, flexWrap:"wrap"}}><Link style={button} href={base+"/mobile"}>Open mobile web</Link><Link href={base+"/ios"}>iOS status</Link><Link href={base+"/android"}>Android status</Link></div><h2>{section==="ios"?"iOS":section==="android"?"Android":"Native download availability"}</h2><p>{section==="ios"?"A signed build and approved distribution channel are required.":section==="android"?"A tested, signed APK or Play Store release is required.":"Neither platform has a verified Times Health+ binary to download."}</p><Link href={base}>Return to website</Link></section> :
-    section==="membership" ? <section style={card}><h1>Membership concept</h1><p>Proposed freemium architecture. No pricing, payment or entitlements are active on this concept website.</p>{["Free","Prime Individual","Prime Family","Corporate"].map(name=><div key={name} style={{borderTop:"1px solid #dce7e4",padding:"12px 0"}}><h2>{name}</h2></div>)}<Link href={base}>Explore free experiences</Link></section> :
-    <><section style={{...card, background:"#e7f0ea", marginBottom:24,padding:"clamp(24px,5vw,54px)"}}><p style={{fontWeight:650}}>YOUR HEALTH. YOUR FAMILY’S HEALTH.</p><h1 style={{fontSize:"clamp(36px,7vw,68px)",lineHeight:1.08,letterSpacing:"-.04em",margin:"12px 0"}}>One destination for everyday wellness.</h1><p>Explore existing care and well-being products, and the proposed unified health ecosystem.</p><div style={{display:"flex",gap:12,flexWrap:"wrap"}}><Link style={button} href={base+"/parwah"}>Explore family care</Link><Link style={button} href={base+"/loosenup"}>Take a calm break</Link></div></section>
-    <h2>Explore the ecosystem</h2><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%, 250px),1fr))",gap:14}}>{products.map(p=><article key={p.slug} style={card}><p style={{fontSize:13,color:"#52645e"}}>{p.tag}</p><h2 style={{margin:"6px 0"}}>{p.title}</h2><p>{p.description}</p><Link href={base+"/"+p.slug}>{p.href?"Explore product":"View status"} →</Link></article>)}</div></>}
-    <footer style={{borderTop:"1px solid #dce7e4",padding:"24px 0",marginTop:32,display:"flex",gap:16,flexWrap:"wrap"}}><Link href={base}>Website</Link><Link href={base+"/mobile"}>Mobile web</Link><Link href={base+"/download"}>Downloads</Link><Link href={base+"/membership"}>Membership</Link></footer>
-  </main>;
+
+const icons = {parwah: HeartPulse, loosenup: Heart, yoga: Activity, run: Footprints, play: Dumbbell, nutrition: Apple, lifeengine: CalendarDays};
+const nav = [{label:"Home",path:base,icon:Home},{label:"Explore",path:base+"#explore",icon:Compass},{label:"Membership",path:base+"/membership",icon:Users},{label:"Get the app",path:base+"/download",icon:Download}];
+const plans = [{name:"Free",detail:"Essential wellness tools and basic family care."},{name:"Prime Individual",detail:"Proposed advanced personal routines and wellness planning."},{name:"Prime Family",detail:"Proposed shared care coordination and family programmes."},{name:"Corporate",detail:"Proposed organisation-sponsored wellness programmes."}];
+export default async function TimesHealth({params}:{params:Promise<{section?:string[]}>}){
+ const segments=(await params).section??[];
+ if(segments.length>1)notFound();
+ const section=segments[0]??"home";
+ const product=products.find(p=>p.slug===section);
+ if(!product&&!["home","mobile","download","ios","android","membership"].includes(section))notFound();
+ const download=["download","ios","android"].includes(section);
+ const current=(path:string)=>path===base&&["home","mobile"].includes(section)||path===base+"/membership"&&section==="membership"||path===base+"/download"&&download||path.includes("#explore")&&!!product?"page" as const:undefined;
+ const renderNav=()=>nav.map(({label,path,icon:Icon})=><Link key={path} href={path} aria-current={current(path)}><Icon aria-hidden="true"/><span>{label}</span></Link>);
+ return <div className={styles.shell}>
+ <a className={styles.skip} href="#main-content">Skip to content</a>
+ <header className={styles.header}>
+ <Link href={base} className={styles.wordmark}><span aria-hidden="true" className={styles.mark}>+</span>Times Health+</Link>
+ <nav className={styles.nav} aria-label="Primary navigation">{nav.map(({label,path})=><Link key={path} href={path} aria-current={current(path)}>{label}</Link>)}</nav>
+ </header>
+ <p className={styles.notice}>Independent portfolio concept · Not an official Times Internet service · No healthcare data collected here</p>
+ <main id="main-content" tabIndex={-1}>
+ {product?<section className={styles.detail}><Link className={styles.back} href={base+"#explore"}><ArrowLeft size={16} aria-hidden="true"/> All verticals</Link><p className={styles.eyebrow}>{product.tag}</p><h1>{product.title}</h1><p>{product.description}</p>{product.href?<div className={styles.actions}><a className={styles.primary} href={product.href}>{product.action}<ArrowRight size={18} aria-hidden="true"/></a></div>:<p>Integrated functionality is not released on this site.</p>}</section>:
+ download?<><section className={styles.detail}><p className={styles.eyebrow}>Choose your device</p><h1>{section==="ios"?"Times Health+ for iOS":section==="android"?"Times Health+ for Android":"Get Times Health+"}</h1><p>Use the responsive web experience now. Native builds have not been released.</p><div className={styles.actions}><Link className={styles.primary} href={base+"/mobile"}>Open mobile web<ArrowRight size={18} aria-hidden="true"/></Link><Link className={styles.secondary} href={base}>Open website</Link></div></section><div className={styles.grid}>{[{label:"iOS",path:"ios",description:"A signed build and approved distribution channel are required."},{label:"Android",path:"android",description:"A tested, signed APK or Play Store release is required."}].map(x=><article className={styles.card} key={x.path}><span className={styles.symbol}><Smartphone aria-hidden="true"/></span><span className={styles.tag}>Not available yet</span><h2>{x.label}</h2><p>{x.description}</p><Link className={styles.cardLink} href={base+"/"+x.path}>Release status<ArrowRight size={16} aria-hidden="true"/></Link></article>)}</div></>:
+ section==="membership"?<><section className={styles.detail}><p className={styles.eyebrow}>Freemium concept</p><h1>Care that grows with you.</h1><p>Proposed membership options. Prices, checkout and entitlements are not active on this concept site.</p><Link className={styles.primary} href={base+"#explore"}>Explore available experiences</Link></section><div className={styles.grid}>{plans.map(x=><article className={styles.card} key={x.name}><span className={styles.symbol}><Users aria-hidden="true"/></span><h2>{x.name}</h2><p>{x.detail}</p><span className={styles.tag}>Proposed membership</span></article>)}</div></>:
+ <><section className={styles.hero}><div><p className={styles.eyebrow}>Your health. Your family’s health.</p><h1>One destination for everyday wellness.</h1><p>Care for yourself and the people you love. Explore family healthcare, mental wellness, movement and healthier habits.</p><div className={styles.actions}><Link className={styles.primary} href={base+"/parwah"}>Explore family care<ArrowRight size={17} aria-hidden="true"/></Link><Link className={styles.secondary} href={base+"/loosenup"}>Take a calm break</Link></div></div><div className={styles.heroVisual} aria-label="Explore care for yourself and family">{[{icon:HeartPulse,title:"Care for your family",sub:"Parwah",path:"parwah"},{icon:Heart,title:"Find a calmer moment",sub:"LoosenUp",path:"loosenup"},{icon:CalendarDays,title:"Build healthier routines",sub:"LifeEngine concept",path:"lifeengine"}].map(({icon:Icon,title,sub,path})=><Link className={styles.visualRow} key={path} href={base+"/"+path} style={{textDecoration:"none"}}><span className={styles.symbol}><Icon aria-hidden="true"/></span><span><strong>{title}</strong><small>{sub}</small></span><ArrowRight size={16} aria-hidden="true" style={{marginLeft:"auto",flexShrink:0}}/></Link>)}</div></section>
+ <section id="explore"><div className={styles.sectionHeader}><h2>Explore the ecosystem</h2><p>Choose the experience that fits your needs.</p></div><div className={styles.grid}>{products.map(p=>{const Icon=icons[p.slug as keyof typeof icons];return <article className={styles.card} key={p.slug}><span className={styles.symbol}><Icon aria-hidden="true"/></span><span className={styles.tag}>{p.tag}</span><h3>{p.title}</h3><p>{p.description}</p><Link className={styles.cardLink} href={base+"/"+p.slug}>{p.href?"Explore product":"View concept"}<ArrowRight size={16} aria-hidden="true"/></Link></article>})}</div></section></>}
+ </main>
+ <footer className={styles.footer}><Link href={base}>Website</Link><Link href={base+"/mobile"}>Mobile web</Link><Link href={base+"/download"}>Downloads</Link><Link href={base+"/membership"}>Membership</Link></footer>
+ <nav className={styles.mobileNav} aria-label="Mobile navigation">{renderNav()}</nav>
+ </div>;
 }
