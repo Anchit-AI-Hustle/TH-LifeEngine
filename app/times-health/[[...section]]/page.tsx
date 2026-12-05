@@ -212,7 +212,7 @@ export default async function TimesHealth({params}:{params:Promise<{section?:str
  if(download)redirect("/");
  const current=(path:string)=>path===base&&["home","mobile"].includes(section)||path===base+"/membership"&&section==="membership"||path===get&&download||path===base+"/"+section||path==="/explore"&&(section==="explore"||!!product&&!(["yoga","run"].includes(section)))?"page" as const:undefined;
  const renderNav=()=>nav.map(({label,path,icon:Icon})=><Link key={path} href={path} aria-current={current(path)}><Icon aria-hidden="true"/><span>{label}</span></Link>);
- return <div className={styles.shell}>
+ return <div className={styles.shell} data-acquisition-policy="official-release-only">
  <a className={styles.skip} href="#main-content">Skip to content</a>
  <header className={styles.header}>
  <Link href={base} className={styles.wordmark}><span className={styles.wordmarkText}>TimesHealth<span aria-hidden="true">+</span></span></Link>
