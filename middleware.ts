@@ -30,8 +30,9 @@ export async function middleware(request: NextRequest) {
   // pages are served; no login, records, payments or health APIs on this host.
   const conceptHost = request.nextUrl.hostname === 'times-health.anchit-tandon.com';
   const conceptPath = pathname === '/times-health' || pathname.startsWith('/times-health/');
+  if (conceptHost && pathname === '/install/times-health.mobileconfig') return NextResponse.next();
   if (conceptHost && !conceptPath && !pathname.startsWith('/_next/')) {
-    const aliases = ['/', '/mobile', '/get', '/download', '/ios', '/android', '/membership'];
+    const aliases = ['/', '/mobile', '/get', '/install', '/download', '/ios', '/android', '/membership'];
     if (aliases.includes(pathname)) {
       const url = request.nextUrl.clone();
       url.pathname = pathname === '/' ? '/times-health' : '/times-health' + pathname;
