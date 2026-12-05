@@ -31,6 +31,15 @@ export async function middleware(request: NextRequest) {
   const conceptHost = request.nextUrl.hostname === 'times-health.anchit-tandon.com';
   const conceptPath = pathname === '/times-health' || pathname.startsWith('/times-health/');
   if (conceptHost && pathname === '/install/times-health.mobileconfig') return NextResponse.next();
+  if (conceptHost && pathname === '/times-health.mobileconfig') {
+    const url = request.nextUrl.clone();
+    url.pathname = '/install/times-health.mobileconfig';
+    return NextResponse.rewrite(url);
+  }
+  if (conceptHost && ['/download/times-health-android.apk','/download/times-health-ios.ipa'].includes(pathname)) {
+    const file = pathname.endsWith('.apk') ? 'times-health-preview.apk' : 'times-health-unsigned.ipa';
+    return NextResponse.redirect('https://github.com/Anchit-AI-Hustle/TH-LifeEngine/releases/download/times-health-preview/' + file, 307);
+  }
   if (conceptHost && !conceptPath && !pathname.startsWith('/_next/')) {
     const aliases = ['/', '/mobile', '/get', '/install', '/download', '/ios', '/android', '/membership'];
     if (aliases.includes(pathname)) {
