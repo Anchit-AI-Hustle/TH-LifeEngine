@@ -380,3 +380,22 @@
 @media(max-width:767px){.habitTracker[data-daily-hub] .habitHead h2{font-size:clamp(22px,6vw,28px)}.dailyNext{padding:6px 10px}.dailyNext>a{font-size:13px}.habitTracker[data-daily-hub] .habitWeek{margin:12px 0}.hubSearch{margin-top:12px}.hubSearch .searchField input{font-size:16px}}
 
 .habitAction[data-next-action=true]{border-color:#b87c72;box-shadow:0 0 0 1px #b87c7220}.habitAction[data-next-action=true] small{color:#923d48;font-weight:650}
+
+/* Sticky brand header with a single unobtrusive install action. */
+.header{position:sticky;top:0;z-index:50;min-height:68px;background:#faf8f5f5;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);gap:12px}
+.header .wordmark{flex-shrink:1;min-width:0}
+.installTopCTA{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;min-height:44px;padding:5px 12px 5px 6px;border-radius:999px;background:#9b2535;color:#fff;text-decoration:none;font-size:13px;font-weight:750;white-space:nowrap;box-shadow:0 3px 12px #9b25352b}
+.installTopCTA:hover{background:#812031;color:#fff}
+.installOrbit{width:32px;height:32px;position:relative;display:grid;place-items:center;flex:none;border-radius:50%;background:#fff;color:#9b2535;overflow:hidden}
+.orbitTrail{position:absolute;inset:2px;border:1px dashed #c8959c;border-radius:50%;transform:rotate(0deg)}
+.orbitIcons{position:absolute;inset:0;display:grid;place-items:center}
+.orbitIcons>svg{width:20px;height:20px;position:absolute;opacity:0;stroke-width:1.8}
+.orbitIcons>svg:first-child{opacity:1}
+@keyframes th-install-orbit{0%,20%{opacity:1;transform:translateY(0) scale(1)}25%,95%{opacity:0;transform:translateY(-6px) scale(.8)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes th-install-trail{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){.orbitIcons>svg{animation:th-install-orbit 12s ease-in-out infinite;opacity:0}.orbitIcons>svg:nth-child(1){animation-delay:0s}.orbitIcons>svg:nth-child(2){animation-delay:-9s}.orbitIcons>svg:nth-child(3){animation-delay:-6s}.orbitIcons>svg:nth-child(4){animation-delay:-3s}.orbitTrail{animation:th-install-trail 18s linear infinite}}
+@media(max-width:767px){.header{min-height:64px;gap:8px;padding-top:env(safe-area-inset-top,0px)}.header .wordmarkText{font-size:clamp(23px,6.5vw,32px)}.installTopCTA{font-size:12px;padding-right:10px;gap:6px}.installDownloadIcon{display:none}.mobileNav{grid-template-columns:repeat(4,minmax(0,1fr))}.mobileNav a{font-size:11px}.exploreExtras{grid-template-columns:1fr}}
+@media(min-width:768px){.header .nav{margin-left:auto}.exploreExtras{grid-template-columns:1fr}}
+@media(max-width:359px){.header .wordmarkText{font-size:22px}.installTopCTA{gap:5px;padding-right:8px}.installOrbit{width:29px;height:29px}}
+@media(display-mode:standalone){.installTopCTA{display:none!important}}
+@media print{.installTopCTA{display:none!important}}
