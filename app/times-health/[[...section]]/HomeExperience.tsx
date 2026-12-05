@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {Activity,Footprints,ArrowRight,Heart,HeartPulse,CalendarDays,TestTube,Stethoscope,ClipboardCheck,Pill,ShieldCheck,Apple,Dumbbell,Download,Users} from "lucide-react";
-import ServiceFinder from "./ServiceFinder";
 import styles from "./health.module.css";
 import ServiceArtwork from "./ServiceArtwork";
 import MediaImage from "./MediaImage";
@@ -16,7 +15,7 @@ export default function HomeExperience({services}:{services:Service[]}){
 const nextRace=upcomingRaces().slice().sort((a,b)=>a.date.localeCompare(b.date))[0];
 return <div className={styles.homeExperience}>
 <section className={styles.welcome}><div><p className={styles.eyebrow}>MOVE · FEEL · LIVE BETTER</p><h1>Make health a part  of every day.</h1><p>Move with yoga. Run with a community. Care for the people you love.</p></div><Link className={styles.welcomeApp} href="/get"><Download size={17}/> Get the app</Link></section>
-<DailyTracker/><ServiceFinder services={services}/>
+<DailyTracker services={services}/>
 <section className={styles.flagshipGrid} data-layout="flagships" aria-label="Yoga and marathons">
 <article className={styles.flagshipYoga}><div className={styles.flagshipPhoto}><MediaImage src={yogaImg} alt="Daily Yoga Asana programme from TimesHealth+" kind="art" priority/><span className={styles.photoLabel}>DAILY WELLNESS</span></div><div className={styles.flagshipBody}><div className={styles.flagshipIcon}><Activity size={22}/></div><p className={styles.flagshipKicker}>YOGA & MINDFUL MOVEMENT</p><h2>Find your balance.</h2><p>Expert-led yoga, breathwork and mobility, from the comfort of home.</p><div className={styles.flagshipActions}><Link className={styles.primary} href={root+"/yoga"}>Explore Yoga <ArrowRight size={17}/></Link><a href={root+"/yoga#yoga-programmes"}>Classes &amp; memberships</a></div></div></article>
 <article className={styles.flagshipRun}><div className={styles.flagshipPhoto}><MediaImage src={runImg} alt="Delhi 2026 Times Internet Half Marathon coverage photograph" priority/><span className={styles.photoLabel}>TIMES INTERNET HALF MARATHON</span></div><div className={styles.flagshipBody}><div className={styles.flagshipIcon}><Footprints size={22}/></div><p className={styles.flagshipKicker}>MARATHONS & RUNNING</p><h2>Find your finish line.</h2><p>Choose your next city edition and race category.</p>{nextRace&&<Link href={root+"/run/"+nextRace.slug} className={styles.nextRace} data-next-race={nextRace.slug}><CalendarDays size={23}/><span><small>NEXT RACE · {nextRace.city.toUpperCase()}</small><strong>{raceDate(nextRace.date)}</strong><span>{nextRace.categories.join(" · ")}</span></span><ArrowRight size={18}/></Link>}<div className={styles.flagshipActions}><Link className={styles.primary} href={root+"/run"}>Explore races <ArrowRight size={17}/></Link><a href={root+"/run#race-catalogue"}>View all editions</a></div></div></article>
