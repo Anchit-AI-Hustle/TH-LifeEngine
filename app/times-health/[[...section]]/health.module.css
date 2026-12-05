@@ -378,3 +378,5 @@
 .hubSearch [role=region]{margin-top:12px}
 .hubSearch [role=region]>p{font-size:13px;color:#685852}
 @media(max-width:767px){.habitTracker[data-daily-hub] .habitHead h2{font-size:clamp(22px,6vw,28px)}.dailyNext{padding:6px 10px}.dailyNext>a{font-size:13px}.habitTracker[data-daily-hub] .habitWeek{margin:12px 0}.hubSearch{margin-top:12px}.hubSearch .searchField input{font-size:16px}}
+
+.habitAction[data-next-action=true]{border-color:#b87c72;box-shadow:0 0 0 1px #b87c7220}.habitAction[data-next-action=true] small{color:#923d48;font-weight:650}
