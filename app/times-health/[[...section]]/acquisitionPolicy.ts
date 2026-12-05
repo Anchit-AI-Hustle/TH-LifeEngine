@@ -9,6 +9,7 @@ export function compatiblePlatform(e:Environment):Platform|null{
  if(/^(get|install|download|ios|android|deck|case-study)$/.test(e.section)||/session-tools|health-mode|games|workout|training|meditation/.test(e.hash))return null;
  if(/TimesHealthNative|; wv\)|\bWebView\b|FBAN|FBAV|Instagram|LinkedInApp|Snapchat|TikTok|GSA|CriOS|FxiOS|EdgiOS|OPiOS/i.test(e.ua))return null;
  // Tablets and desktop-style iPad user agents are intentionally ineligible.
+ if(/iPad|Macintosh|Tablet/i.test(e.ua))return null;
  if(/iPhone|iPod/i.test(e.ua)&&/Version\/[\d.]+.*Safari\//i.test(e.ua))return "ios";
  if(/Android/i.test(e.ua)&&/Mobile/i.test(e.ua)&&/Chrome\//i.test(e.ua)&&!/Version\/4\.0/i.test(e.ua))return "android";
  return null;
