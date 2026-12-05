@@ -15,7 +15,7 @@ export default function InstallCTA({section}:{section:string}){
    let stored=false;try{stored=localStorage.getItem(dismissalKey)==="1"}catch{stored=true}
    const w=window as Window&{Capacitor?:{isNativePlatform?:()=>boolean;getPlatform?:()=>string};webkit?:{messageHandlers?:Record<string,unknown>}};
    const native=Boolean(w.Capacitor?.isNativePlatform?.()||["ios","android"].includes(w.Capacitor?.getPlatform?.()??"")||w.webkit?.messageHandlers?.bridge);
-   const active=Boolean(document.querySelector('[data-session-state="running"],[data-game-player],[data-activity-active="true"]')||document.fullscreenElement||document.activeElement?.matches("input,select,textarea,[contenteditable=true]"));
+   const active=Boolean(document.querySelector('[data-session-state="running"],[data-session-state="paused"],[data-game-player],[data-activity-active="true"]')||document.fullscreenElement||document.activeElement?.matches("input,select,textarea,[contenteditable=true]"));
    const next=releaseFor({ua:navigator.userAgent,touchPoints:navigator.maxTouchPoints,coarse:coarse.matches,mobileLayout:mobile.matches,standalone:standalone.matches||fullscreen.matches||Boolean((navigator as Navigator&{standalone?:boolean}).standalone),native,dismissed:stored,active,section,hash:location.hash,visible:document.visibilityState==="visible"});
    setRelease(next);if(next)void import("./HealthOrbit").then(m=>{if(alive)setOrbit(()=>m.default)}).catch(()=>{if(alive)setRelease(null)});
   };
