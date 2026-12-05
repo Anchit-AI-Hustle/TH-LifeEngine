@@ -70,13 +70,12 @@ export async function GET(req: Request) {
     allMatchingPlans.sort((a, b) => b.timestamp - a.timestamp);
     const latestPlan = allMatchingPlans[0].plan;
 
-    console.log(`[Latest Plan] Found ${allMatchingPlans.length} plans for ${profile_id}, returning most recent from ${allMatchingPlans[0].source}`);
 
-    return NextResponse.json(latestPlan);
-  } catch (error) {
-    console.error("Error fetching latest plan:", error);
+    return NextResponse.json(latestPlan, { headers: { "Cache-Control": "private, no-store" } });
+  } catch {
+    console.error("Error fetching latest plan");
     return NextResponse.json(
-      { error: "Internal server error: " + (error as Error).message },
+      { error: "Internal server error" },
       { status: 500 }
     );
   }
