@@ -412,3 +412,12 @@
 .shell .program small{line-height:1.45;word-break:normal;overflow-wrap:normal}
 @media(max-width:899px){.shell .raceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:599px){.shell .raceGrid{grid-template-columns:minmax(0,1fr)}.shell .raceTile{padding:16px;gap:8px}.shell .raceTile .raceCardAction{min-height:44px}.shell .utility{padding-inline:16px}.shell .programGrid{grid-template-columns:minmax(0,1fr)}.shell .mobileNav{grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:100vw;box-sizing:border-box}.shell .mobileNav a{min-width:0;white-space:nowrap}}
+
+.programImage,.programDetailImage{width:100%;aspect-ratio:16/10;position:relative;overflow:hidden;border-radius:12px;background:#f5e9e0;flex:none}
+.programImage>.mediaImage,.programDetailImage>.mediaImage{position:absolute;inset:0}
+.programDetailImage{max-width:520px;margin:16px 0 20px}
+.shell .utility,.shell .detail{max-width:min(100%,var(--th-readable))}
+.shell .raceTile .raceCardHeader>span{min-width:0;overflow-wrap:normal;word-break:normal}
+.shell .header{max-width:100%;box-sizing:border-box}
+.shell .storyCard,.shell .modeAction,.shell .installCard,.shell .exploreTile{overflow-wrap:break-word;word-break:normal}
+@media(max-width:599px){.shell .utility,.shell .detail,.shell .modePanel{width:100%;max-width:100%}.shell .programDetailImage{aspect-ratio:16/10}}
