@@ -15,12 +15,11 @@ import GameGallery from "./GameGallery";
 import ActivityTools from "./ActivityTools";
 import RaceExperience from "./RaceExperience";
 import CommunityStories from "./CommunityStories";
-import InstallCTA from "./InstallCTA";
+import HealthNavigation from "./HealthNavigation";
 import {raceEditions,raceDate,yogaPrograms,runPhoto,sourceVerifiedOn} from "./sourceCatalog";
 import type {Metadata} from "next";
 
 const base = "/times-health";
-const get = "/get";
 export const dynamic = "force-dynamic";
 const products = [
   {
@@ -193,7 +192,6 @@ const products = [
   }
 ];
 const icons = {yoga:Activity,run:Footprints,diagnostics:TestTube,checkups:ClipboardCheck,consultations:Stethoscope,parwah:HeartPulse,nutrition:Apple,recovery:Activity,loosenup:Heart,play:Dumbbell,pharmacy:Pill,coverage:ShieldCheck,lifeengine:CalendarDays};
-const nav = [{label:"Home",path:base,icon:Home},{label:"Yoga",path:base+"/yoga",icon:Activity},{label:"Run",path:base+"/run",icon:Footprints},{label:"Explore",path:"/explore",icon:Compass}];
 const plans = [{name:"Free",detail:"Essential wellness tools and basic family care."},{name:"Prime Individual",detail:"Personal wellness programmes."},{name:"Prime Family",detail:"Family wellness programmes."},{name:"Corporate",detail:"Workplace wellness programmes."}];
 export async function generateMetadata({params}:{params:Promise<{section?:string[]}>}):Promise<Metadata>{
  const route=(await params).section??[];const section=route[0]??"home";const race=section==="run"?raceEditions.find(r=>r.slug===route[1]):undefined;const programme=section==="yoga"?yogaPrograms.find(p=>p.slug===route[1]):undefined;const product=products.find(p=>p.slug===section);const downloading=["get","install","download","ios","android"].includes(section);
@@ -210,15 +208,10 @@ export default async function TimesHealth({params}:{params:Promise<{section?:str
  if(!product&&!["home","mobile","get","install","download","ios","android","membership","explore"].includes(section))notFound();
  const download=["get","install","download","ios","android"].includes(section);
  if(download)redirect("/");
- const current=(path:string)=>path===base&&["home","mobile"].includes(section)||path===base+"/membership"&&section==="membership"||path===get&&download||path===base+"/"+section||path==="/explore"&&(section==="explore"||!!product&&!(["yoga","run"].includes(section)))?"page" as const:undefined;
- const renderNav=()=>nav.map(({label,path,icon:Icon})=><Link key={path} href={path} aria-current={current(path)}><Icon aria-hidden="true"/><span>{label}</span></Link>);
  return <div className={styles.shell} data-acquisition-policy="official-release-only">
  <a className={styles.skip} href="#main-content">Skip to content</a>
- <header className={styles.header}>
- <Link href={base} className={styles.wordmark}><span className={styles.wordmarkText}>TimesHealth<span aria-hidden="true">+</span></span></Link>
- <nav className={styles.nav} aria-label="Primary navigation">{nav.map(({label,path})=><Link key={path} href={path} aria-current={current(path)}>{label}</Link>)}</nav>
- <InstallCTA key={section} section={section}/>
- </header>
+ <HealthNavigation key={section+"-header"} section={section} position="header"/>
+
  <p className={styles.notice}>Independent product concept · Not an official Times Internet service</p>
  <main id="main-content" tabIndex={-1} data-health-screen={section}><MotionExperience section={section}/>
  {race?<><RaceExperience city={race.slug}/><CommunityStories slug="run"/></>:programme?<><section className={styles.detail} data-vertical="yoga"><Link href="/times-health/yoga" className={styles.back}><ArrowLeft size={16}/> All yoga programmes</Link><p className={styles.eyebrow}>YOGA PROGRAMME</p><h1>{programme.name}</h1><div className={styles.programDetailImage}><MediaImage src={programme.image} alt={programme.name} kind="art" priority/></div><p>{programme.description}</p><p><strong>Instructor:</strong> {programme.teacher}</p><p className={styles.disclosure}>View current class timings, membership prices and enrolment details.</p><div className={styles.actions}><a href={programme.source} className={styles.primary}>Classes & memberships <ArrowRight size={16}/></a><Link href="/times-health/yoga#session-tools" className={styles.secondary}>Plan a session</Link></div></section><CommunityStories slug="yoga"/></>:product?<><section className={styles.serviceLanding} data-vertical={product.slug} data-service-landing={product.slug}><Link className={styles.back} href="/explore"><ArrowLeft size={16} aria-hidden="true"/> Explore services</Link><p className={styles.eyebrow}>{product.tag}</p><h1>{product.title}</h1><p className={styles.serviceSummary}>{product.description}</p><div className={styles.serviceVisualPair} data-photo-led={product.slug==="yoga"||product.slug==="run"}>{(product.slug==="yoga"||product.slug==="run")&&<div className={styles.serviceLandingArt}>{product.slug==="yoga"?<MediaImage src="https://static.toiimg.com/photo/imgsize-12345%2Cmsid-121644504/121644504.jpg" alt="Times Health+ yoga programme" kind="art" priority/>:product.slug==="run"?<MediaImage src={runPhoto.url} alt="Photograph from the Delhi 2026 marathon coverage" priority/>:null}</div>}<WellnessMotion slug={product.slug}/></div>{product.slug==="run"&&<p className={styles.sourceNote}><a href={runPhoto.source}>{runPhoto.caption}</a></p>}</section>{product.slug==="loosenup"&&<div className={styles.loosenupJumps}><a href="#health-mode">Two-minute reset</a><a href="#games">18 calm games</a></div>}<HealthModes key={product.slug+"-mode"} slug={product.slug}/>{product.slug==="loosenup"&&<GameGallery/>}{product.slug==="run"&&<RaceExperience/>}<ActivityTools key={product.slug+"-activity"} slug={product.slug}/><ConsumerTools key={product.slug} slug={product.slug}/><CommunityStories slug={product.slug}/></>:
@@ -227,6 +220,6 @@ export default async function TimesHealth({params}:{params:Promise<{section?:str
  <HomeExperience services={products.map(({slug,title,description,tag})=>({slug,title,description,tag}))}/>}
  </main>
  <footer className={styles.footer}><Link href={base}>Website</Link><Link href="/explore">Explore all services</Link><Link href={base+"/membership"}>Membership</Link></footer>
- <nav className={styles.mobileNav} aria-label="Mobile navigation">{renderNav()}</nav>
+ <HealthNavigation section={section} position="bottom"/>
  </div>;
 }
