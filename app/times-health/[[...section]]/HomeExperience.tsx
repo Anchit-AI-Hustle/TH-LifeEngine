@@ -14,7 +14,7 @@ const care=[{label:"Blood tests",sub:"Lab & home collection",slug:"diagnostics",
 export default function HomeExperience({services}:{services:Service[]}){
 const nextRace=upcomingRaces().slice().sort((a,b)=>a.date.localeCompare(b.date))[0];
 return <div className={styles.homeExperience}>
-<section className={styles.welcome}><div><p className={styles.eyebrow}>MOVE · FEEL · LIVE BETTER</p><h1>Make health a part  of every day.</h1><p>Move with yoga. Run with a community. Care for the people you love.</p></div><Link className={styles.welcomeApp} href="/get"><Download size={17}/> Get the app</Link></section>
+<section className={styles.welcome}><div><p className={styles.eyebrow}>MOVE · FEEL · LIVE BETTER</p><h1>Make health a part  of every day.</h1><p>Move with yoga. Run with a community. Care for the people you love.</p></div></section>
 <DailyTracker services={services}/>
 <section className={styles.flagshipGrid} data-layout="flagships" aria-label="Yoga and marathons">
 <article className={styles.flagshipYoga}><div className={styles.flagshipPhoto}><MediaImage src={yogaImg} alt="Daily Yoga Asana programme from TimesHealth+" kind="art" priority/><span className={styles.photoLabel}>DAILY WELLNESS</span></div><div className={styles.flagshipBody}><div className={styles.flagshipIcon}><Activity size={22}/></div><p className={styles.flagshipKicker}>YOGA & MINDFUL MOVEMENT</p><h2>Find your balance.</h2><p>Expert-led yoga, breathwork and mobility, from the comfort of home.</p><div className={styles.flagshipActions}><Link className={styles.primary} href={root+"/yoga"}>Explore Yoga <ArrowRight size={17}/></Link><a href={root+"/yoga#yoga-programmes"}>Classes &amp; memberships</a></div></div></article>
