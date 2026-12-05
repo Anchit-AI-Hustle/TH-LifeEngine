@@ -25,6 +25,22 @@ const PUBLIC_PREFIXES = ['/_next/'];
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // The new portfolio domain is deliberately isolated from the legacy healthcare
+  // backend until private storage and consent gates pass. Only public concept
+  // pages are served; no login, records, payments or health APIs on this host.
+  const conceptHost = request.nextUrl.hostname === 'times-health.anchit-tandon.com';
+  const conceptPath = pathname === '/times-health' || pathname.startsWith('/times-health/');
+  if (conceptHost && !conceptPath && !pathname.startsWith('/_next/')) {
+    const aliases = ['/', '/mobile', '/download', '/ios', '/android', '/membership'];
+    if (aliases.includes(pathname)) {
+      const url = request.nextUrl.clone();
+      url.pathname = pathname === '/' ? '/times-health' : '/times-health' + pathname;
+      return NextResponse.rewrite(url);
+    }
+    return new NextResponse('Not available on the portfolio concept site', { status: 404 });
+  }
+  if (conceptPath) return NextResponse.next();
+
   // Check if path is public
   const isPublicPath =
     PUBLIC_PATHS.some(path => pathname === path) ||
