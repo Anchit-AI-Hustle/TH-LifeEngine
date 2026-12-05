@@ -5,6 +5,7 @@ import styles from "./health.module.css";
 import ServiceArtwork from "./ServiceArtwork";
 import MediaImage from "./MediaImage";
 import DailyTracker from "./DailyTracker";
+import CommunityStories from "./CommunityStories";
 import {upcomingRaces,raceDate} from "./sourceCatalog";
 type Service={slug:string;title:string;description:string;tag:string};
 const root="/times-health";
@@ -26,5 +27,5 @@ return <div className={styles.homeExperience}>
 <Link href={root+"/loosenup"} className={styles.calmTile}><div className={styles.supportArtwork}><ServiceArtwork slug="loosenup"/></div><span>MENTAL WELLBEING · LOOSENUP</span><h3>Take two minutes for yourself.</h3><p>A two-minute reset, 18 gentle games and wellbeing for your family.</p><strong>Explore calm & play <ArrowRight size={16}/></strong></Link>
 </div><div className={styles.smallServices}>{[{label:"Nutrition",slug:"nutrition",icon:Apple},{label:"Sports",slug:"play",icon:Dumbbell},{label:"My routine",slug:"lifeengine",icon:CalendarDays}].map(({label,slug,icon:Icon})=><Link href={root+"/"+slug} key={slug}><div className={styles.miniArtwork}><ServiceArtwork slug={slug}/></div><span>{label}</span><ArrowRight size={15}/></Link>)}</div></section>
 
-<p className={styles.sourceNote}>Yoga imagery: TimesHealth+ official programmes. Running imagery: The Times of India’s coverage of the 2026 Times Internet Half Marathon. Independent product preview; no new provider partnerships or integrated transactions are implied.</p>
+<CommunityStories/><p className={styles.sourceNote}>Yoga imagery: TimesHealth+ official programmes. Running imagery: The Times of India’s coverage of the 2026 Times Internet Half Marathon. Independent product preview; no new provider partnerships or integrated transactions are implied.</p>
 </div>}
