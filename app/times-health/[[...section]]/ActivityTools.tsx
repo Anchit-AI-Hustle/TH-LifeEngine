@@ -3,6 +3,7 @@ import {useState} from "react";
 import Link from "next/link";
 import {Activity,Footprints,ArrowRight,CalendarDays,HeartPulse} from "lucide-react";
 import styles from "./health.module.css";
+import MediaImage from "./MediaImage";
 import {yogaPrograms} from "./sourceCatalog";
 function RacePace(){
  const [distance,setDistance]=useState("21.0975"),[hours,setHours]=useState("2"),[minutes,setMinutes]=useState("30");
@@ -12,7 +13,7 @@ function RacePace(){
 }
 export default function ActivityTools({slug}:{slug:string}){
  if(slug==="run")return <RacePace/>;
- if(slug==="yoga")return <section id="yoga-programmes" className={styles.utility}><p className={styles.eyebrow}>Find your practice</p><h2>Choose a yoga programme</h2><p>Find a practice that suits your goals. Explore instructors, class timings and membership options.</p><div className={styles.programGrid} data-layout="tool-programmes">{yogaPrograms.map(p=><Link key={p.slug} href={"/times-health/yoga/"+p.slug} className={styles.program}><Activity size={23} aria-hidden="true"/><strong>{p.name}</strong><span>{p.teacher}</span><span>{p.description}</span><small>View programme <ArrowRight size={14}/></small></Link>)}</div></section>;
+ if(slug==="yoga")return <section id="yoga-programmes" className={styles.utility}><p className={styles.eyebrow}>Find your practice</p><h2>Choose a yoga programme</h2><p>Find a practice that suits your goals. Explore instructors, class timings and membership options.</p><div className={styles.programGrid} data-layout="tool-programmes">{yogaPrograms.map(p=><Link key={p.slug} href={"/times-health/yoga/"+p.slug} className={styles.program}><div className={styles.programImage}><MediaImage src={p.image} alt={p.name} kind="art"/></div><strong>{p.name}</strong><span>{p.teacher}</span><span>{p.description}</span><small>View programme <ArrowRight size={14}/></small></Link>)}</div></section>;
 
  return null;
 }
