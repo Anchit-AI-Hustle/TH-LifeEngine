@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Heart, HeartPulse, Activity, Footprints, Dumbbell, Apple, CalendarDays, Home, Compass, Download, Users, Stethoscope, TestTube, ClipboardCheck, Pill, ShieldCheck, ArrowRight, ArrowLeft, Smartphone } from "lucide-react";
 import styles from "./health.module.css";
 import ServiceArtwork from "./ServiceArtwork";
 import ConsumerTools from "./ConsumerTools";
-import InstallPanel from "./InstallPanel";
 import HomeExperience from "./HomeExperience";
 import MotionExperience from "./MotionExperience";
 import MediaImage from "./MediaImage";
@@ -22,10 +21,6 @@ import type {Metadata} from "next";
 
 const base = "/times-health";
 const get = "/get";
-const release = "https://github.com/Anchit-AI-Hustle/TH-LifeEngine/releases/download/times-health-preview";
-async function published(file: string) {
-  try { const r = await fetch(`${release}/${file}`, { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(3500) }); return r.ok && !r.headers.get("content-type")?.includes("text/html"); } catch { return false; }
-}
 export const dynamic = "force-dynamic";
 const products = [
   {
@@ -202,7 +197,7 @@ const nav = [{label:"Home",path:base,icon:Home},{label:"Yoga",path:base+"/yoga",
 const plans = [{name:"Free",detail:"Essential wellness tools and basic family care."},{name:"Prime Individual",detail:"Personal wellness programmes."},{name:"Prime Family",detail:"Family wellness programmes."},{name:"Corporate",detail:"Workplace wellness programmes."}];
 export async function generateMetadata({params}:{params:Promise<{section?:string[]}>}):Promise<Metadata>{
  const route=(await params).section??[];const section=route[0]??"home";const race=section==="run"?raceEditions.find(r=>r.slug===route[1]):undefined;const programme=section==="yoga"?yogaPrograms.find(p=>p.slug===route[1]):undefined;const product=products.find(p=>p.slug===section);const downloading=["get","install","download","ios","android"].includes(section);
- return {title:section==="case-study"?"Times Health+ | Product case study":section==="deck"?"Times Health+ | Executive presentation":race?race.city+" "+race.year+" Half Marathon | Times Health+":programme?programme.name+" | Times Health+":downloading?"Download Times Health+ | Android & iPhone":section==="explore"?"Explore all services | Times Health+":product?product.title+" | Times Health+":"Times Health+ | Yoga, Running & Everyday Wellness",description:downloading?"Install the Times Health+ preview on your phone.":product?.description??"Explore yoga, marathon events and everyday wellness in one place.",robots:{index:false,follow:false}};
+ return {title:section==="case-study"?"Times Health+ | Product case study":section==="deck"?"Times Health+ | Executive presentation":race?race.city+" "+race.year+" Half Marathon | Times Health+":programme?programme.name+" | Times Health+":downloading?"Times Health+ | Everyday wellness":section==="explore"?"Explore all services | Times Health+":product?product.title+" | Times Health+":"Times Health+ | Yoga, Running & Everyday Wellness",description:downloading?"Explore everyday wellness.":product?.description??"Explore yoga, marathon events and everyday wellness in one place.",robots:{index:false,follow:false}};
 }
 export default async function TimesHealth({params}:{params:Promise<{section?:string[]}>}){
  const segments=(await params).section??[];
@@ -214,9 +209,7 @@ export default async function TimesHealth({params}:{params:Promise<{section?:str
  const product=products.find(p=>p.slug===section);
  if(!product&&!["home","mobile","get","install","download","ios","android","membership","explore"].includes(section))notFound();
  const download=["get","install","download","ios","android"].includes(section);
- const rawTestflight=process.env.TIMES_HEALTH_IOS_TESTFLIGHT_URL?.trim()??"";
- const testflight=/^https:\/\/testflight\.apple\.com\/join\/[a-zA-Z0-9]+$/.test(rawTestflight)?rawTestflight:"";
- const [apk,ipa]=download?await Promise.all([published("times-health-preview.apk"),published("times-health-unsigned.ipa")]):[false,false];
+ if(download)redirect("/");
  const current=(path:string)=>path===base&&["home","mobile"].includes(section)||path===base+"/membership"&&section==="membership"||path===get&&download||path===base+"/"+section||path==="/explore"&&(section==="explore"||!!product&&!(["yoga","run"].includes(section)))?"page" as const:undefined;
  const renderNav=()=>nav.map(({label,path,icon:Icon})=><Link key={path} href={path} aria-current={current(path)}><Icon aria-hidden="true"/><span>{label}</span></Link>);
  return <div className={styles.shell}>
@@ -224,17 +217,16 @@ export default async function TimesHealth({params}:{params:Promise<{section?:str
  <header className={styles.header}>
  <Link href={base} className={styles.wordmark}><span className={styles.wordmarkText}>TimesHealth<span aria-hidden="true">+</span></span></Link>
  <nav className={styles.nav} aria-label="Primary navigation">{nav.map(({label,path})=><Link key={path} href={path} aria-current={current(path)}>{label}</Link>)}</nav>
- <InstallCTA downloadPage={download}/>
+ <InstallCTA key={section} section={section}/>
  </header>
  <p className={styles.notice}>Independent product concept · Not an official Times Internet service</p>
  <main id="main-content" tabIndex={-1} data-health-screen={section}><MotionExperience section={section}/>
  {race?<><RaceExperience city={race.slug}/><CommunityStories slug="run"/></>:programme?<><section className={styles.detail} data-vertical="yoga"><Link href="/times-health/yoga" className={styles.back}><ArrowLeft size={16}/> All yoga programmes</Link><p className={styles.eyebrow}>YOGA PROGRAMME</p><h1>{programme.name}</h1><div className={styles.programDetailImage}><MediaImage src={programme.image} alt={programme.name} kind="art" priority/></div><p>{programme.description}</p><p><strong>Instructor:</strong> {programme.teacher}</p><p className={styles.disclosure}>View current class timings, membership prices and enrolment details.</p><div className={styles.actions}><a href={programme.source} className={styles.primary}>Classes & memberships <ArrowRight size={16}/></a><Link href="/times-health/yoga#session-tools" className={styles.secondary}>Plan a session</Link></div></section><CommunityStories slug="yoga"/></>:product?<><section className={styles.serviceLanding} data-vertical={product.slug} data-service-landing={product.slug}><Link className={styles.back} href="/explore"><ArrowLeft size={16} aria-hidden="true"/> Explore services</Link><p className={styles.eyebrow}>{product.tag}</p><h1>{product.title}</h1><p className={styles.serviceSummary}>{product.description}</p><div className={styles.serviceVisualPair} data-photo-led={product.slug==="yoga"||product.slug==="run"}>{(product.slug==="yoga"||product.slug==="run")&&<div className={styles.serviceLandingArt}>{product.slug==="yoga"?<MediaImage src="https://static.toiimg.com/photo/imgsize-12345%2Cmsid-121644504/121644504.jpg" alt="Times Health+ yoga programme" kind="art" priority/>:product.slug==="run"?<MediaImage src={runPhoto.url} alt="Photograph from the Delhi 2026 marathon coverage" priority/>:null}</div>}<WellnessMotion slug={product.slug}/></div>{product.slug==="run"&&<p className={styles.sourceNote}><a href={runPhoto.source}>{runPhoto.caption}</a></p>}</section>{product.slug==="loosenup"&&<div className={styles.loosenupJumps}><a href="#health-mode">Two-minute reset</a><a href="#games">18 calm games</a></div>}<HealthModes key={product.slug+"-mode"} slug={product.slug}/>{product.slug==="loosenup"&&<GameGallery/>}{product.slug==="run"&&<RaceExperience/>}<ActivityTools key={product.slug+"-activity"} slug={product.slug}/><ConsumerTools key={product.slug} slug={product.slug}/><CommunityStories slug={product.slug}/></>:
  section==="explore"?<ExploreExperience services={products.map(({slug,title,description,tag,features})=>({slug,title,description,tag,features}))}/>:
- download?<InstallPanel apk={apk} ipa={ipa} testflight={testflight} section={section}/>:
  section==="membership"?<><section className={styles.detail}><p className={styles.eyebrow}>Membership</p><h1>Care that grows with you.</h1><p>Explore free wellness tools. Yoga and diet subscriptions are available through their respective programme websites.</p><Link className={styles.primary} href={base+"#explore"}>Explore available experiences</Link></section><div className={styles.grid}>{plans.map(x=><article className={styles.card} key={x.name}><span className={styles.symbol}><Users aria-hidden="true"/></span><h2>{x.name}</h2><p>{x.detail}</p><span className={styles.tag}>{x.name==="Free"?"Explore free tools":"Proposed membership"}</span></article>)}</div></>:
  <HomeExperience services={products.map(({slug,title,description,tag})=>({slug,title,description,tag}))}/>}
  </main>
- <footer className={styles.footer}><Link href={base}>Website</Link><Link href="/explore">Explore all services</Link><Link href={base+"/mobile"}>Mobile web</Link><Link href={get}>Downloads</Link><Link href={base+"/membership"}>Membership</Link></footer>
+ <footer className={styles.footer}><Link href={base}>Website</Link><Link href="/explore">Explore all services</Link><Link href={base+"/membership"}>Membership</Link></footer>
  <nav className={styles.mobileNav} aria-label="Mobile navigation">{renderNav()}</nav>
  </div>;
 }
