@@ -6,7 +6,7 @@ export const verifiedReleases:Readonly<Partial<Record<Platform,VerifiedRelease>>
 export type Environment={ua:string;touchPoints:number;coarse:boolean;mobileLayout:boolean;standalone:boolean;native:boolean;dismissed:boolean;active:boolean;section:string;hash:string;visible:boolean};
 export function compatiblePlatform(e:Environment):Platform|null{
  if(!e.visible||e.native||e.standalone||e.dismissed||e.active||!e.mobileLayout||!e.coarse||e.touchPoints<1)return null;
- if(/^(get|install|download|ios|android|deck|case-study|loosenup)$/.test(e.section)||/session-tools|health-mode|games|workout|training|meditation/.test(e.hash))return null;
+ if(/^(get|install|download|ios|android|deck|case-study)$/.test(e.section)||/session-tools|health-mode|games|workout|training|meditation/.test(e.hash))return null;
  if(/TimesHealthNative|; wv\)|\bWebView\b|FBAN|FBAV|Instagram|LinkedInApp|Snapchat|TikTok|GSA|CriOS|FxiOS|EdgiOS|OPiOS/i.test(e.ua))return null;
  // Tablets and desktop-style iPad user agents are intentionally ineligible.
  if(/iPhone|iPod/i.test(e.ua)&&/Version\/[\d.]+.*Safari\//i.test(e.ua))return "ios";
