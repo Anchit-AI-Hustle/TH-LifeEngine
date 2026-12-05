@@ -5,6 +5,8 @@ import styles from "./health.module.css";
 import ConsumerTools from "./ConsumerTools";
 import InstallPanel from "./InstallPanel";
 import HomeExperience from "./HomeExperience";
+import ExploreExperience from "./ExploreExperience";
+import HealthModes from "./HealthModes";
 import ActivityTools from "./ActivityTools";
 import type {Metadata} from "next";
 
@@ -87,7 +89,7 @@ const products = [
     "slug": "parwah",
     "title": "Parwah",
     "tag": "Family care",
-    "description": "Coordinate everyday care for your loved ones with Parwah.",
+    "description": "Manage everyday healthcare for yourself and your loved ones with a dedicated family care mode.",
     "href": "https://parwah-hq.anchit-tandon.com/",
     "action": "Open family care",
     "features": [
@@ -125,7 +127,7 @@ const products = [
     "slug": "loosenup",
     "title": "LoosenUp",
     "tag": "Mental wellbeing",
-    "description": "Take a calming break with LoosenUp.",
+    "description": "Find a short wellbeing break for yourself, your partner, family or caregiving role.",
     "href": "https://loosenup.anchit-tandon.com/",
     "action": "Open calming exercises",
     "features": [
@@ -185,23 +187,23 @@ const products = [
   }
 ];
 const icons = {yoga:Activity,run:Footprints,diagnostics:TestTube,checkups:ClipboardCheck,consultations:Stethoscope,parwah:HeartPulse,nutrition:Apple,recovery:Activity,loosenup:Heart,play:Dumbbell,pharmacy:Pill,coverage:ShieldCheck,lifeengine:CalendarDays};
-const nav = [{label:"Home",path:base,icon:Home},{label:"Yoga",path:base+"/yoga",icon:Activity},{label:"Run",path:base+"/run",icon:Footprints},{label:"Explore",path:base+"#explore",icon:Compass},{label:"Get app",path:get,icon:Download}];
+const nav = [{label:"Home",path:base,icon:Home},{label:"Yoga",path:base+"/yoga",icon:Activity},{label:"Run",path:base+"/run",icon:Footprints},{label:"Explore",path:"/explore",icon:Compass},{label:"Get app",path:get,icon:Download}];
 const plans = [{name:"Free",detail:"Essential wellness tools and basic family care."},{name:"Prime Individual",detail:"Personal wellness programmes."},{name:"Prime Family",detail:"Family wellness programmes."},{name:"Corporate",detail:"Workplace wellness programmes."}];
 export async function generateMetadata({params}:{params:Promise<{section?:string[]}>}):Promise<Metadata>{
  const section=(await params).section?.[0]??"home";const product=products.find(p=>p.slug===section);const downloading=["get","install","download","ios","android"].includes(section);
- return {title:downloading?"Download Times Health+ | Android & iPhone":product?product.title+" | Times Health+":"Times Health+ | Yoga, Running & Everyday Wellness",description:downloading?"Install the Times Health+ preview on your phone.":product?.description??"Explore yoga, marathon events and everyday wellness in one place.",robots:{index:false,follow:false}};
+ return {title:downloading?"Download Times Health+ | Android & iPhone":section==="explore"?"Explore all services | Times Health+":product?product.title+" | Times Health+":"Times Health+ | Yoga, Running & Everyday Wellness",description:downloading?"Install the Times Health+ preview on your phone.":product?.description??"Explore yoga, marathon events and everyday wellness in one place.",robots:{index:false,follow:false}};
 }
 export default async function TimesHealth({params}:{params:Promise<{section?:string[]}>}){
  const segments=(await params).section??[];
  if(segments.length>1)notFound();
  const section=segments[0]??"home";
  const product=products.find(p=>p.slug===section);
- if(!product&&!["home","mobile","get","install","download","ios","android","membership"].includes(section))notFound();
+ if(!product&&!["home","mobile","get","install","download","ios","android","membership","explore"].includes(section))notFound();
  const download=["get","install","download","ios","android"].includes(section);
  const rawTestflight=process.env.TIMES_HEALTH_IOS_TESTFLIGHT_URL?.trim()??"";
  const testflight=/^https:\/\/testflight\.apple\.com\/join\/[a-zA-Z0-9]+$/.test(rawTestflight)?rawTestflight:"";
  const [apk,ipa]=download?await Promise.all([published("times-health-preview.apk"),published("times-health-unsigned.ipa")]):[false,false];
- const current=(path:string)=>path===base&&["home","mobile"].includes(section)||path===base+"/membership"&&section==="membership"||path===get&&download||path===base+"/"+section||path.includes("#explore")&&!!product&&!(["yoga","run"].includes(section))?"page" as const:undefined;
+ const current=(path:string)=>path===base&&["home","mobile"].includes(section)||path===base+"/membership"&&section==="membership"||path===get&&download||path===base+"/"+section||path==="/explore"&&(section==="explore"||!!product&&!(["yoga","run"].includes(section)))?"page" as const:undefined;
  const renderNav=()=>nav.map(({label,path,icon:Icon})=><Link key={path} href={path} aria-current={current(path)}><Icon aria-hidden="true"/><span>{label}</span></Link>);
  return <div className={styles.shell}>
  <a className={styles.skip} href="#main-content">Skip to content</a>
@@ -211,12 +213,13 @@ export default async function TimesHealth({params}:{params:Promise<{section?:str
  </header>
  <p className={styles.notice}>Independent preview · Not an official Times Internet service</p>
  <main id="main-content" tabIndex={-1}>
- {product?<><section className={styles.detail}><Link className={styles.back} href={base+"#explore"}><ArrowLeft size={16} aria-hidden="true"/> Explore services</Link><p className={styles.eyebrow}>{product.tag}</p><h1>{product.title}</h1><p>{product.description}</p><div className={styles.featureList}>{product.features.map(feature=><div key={feature}><span aria-hidden="true">✓</span>{feature}</div>)}</div>{product.slug==="run"&&<div className={styles.actions}><a className={styles.primary} href="https://timeshealthplus.com/times-events/marathon/delhi/2027?acqSource=TIML&acqSubSource=TIML_831_550561">Delhi Half Marathon 2027 · Official event page<ArrowRight size={16}/></a></div>}{["diagnostics","checkups","consultations","recovery","pharmacy","coverage"].includes(product.slug)&&<p className={styles.disclosure}>You will continue to a separate provider to check prices, availability and book. No booking is made here. Discuss appropriate care with a qualified clinician.</p>}{product.href?<div className={styles.actions}><a className={styles.primary} href={product.href}>{product.action}<ArrowRight size={18} aria-hidden="true"/></a></div>:<p>Use the free planning tool below.</p>}</section><ActivityTools key={product.slug+"-activity"} slug={product.slug}/><ConsumerTools key={product.slug} slug={product.slug}/></>:
+ {product?<><section className={styles.detail}><Link className={styles.back} href="/explore"><ArrowLeft size={16} aria-hidden="true"/> Explore services</Link><p className={styles.eyebrow}>{product.tag}</p><h1>{product.title}</h1><p>{product.description}</p><div className={styles.featureList}>{product.features.map(feature=><div key={feature}><span aria-hidden="true">✓</span>{feature}</div>)}</div>{product.slug==="run"&&<div className={styles.actions}><a className={styles.primary} href="https://timeshealthplus.com/times-events/marathon/delhi/2027?acqSource=TIML&acqSubSource=TIML_831_550561">Delhi Half Marathon 2027 · Official event page<ArrowRight size={16}/></a></div>}{["diagnostics","checkups","consultations","recovery","pharmacy","coverage"].includes(product.slug)&&<p className={styles.disclosure}>You will continue to a separate provider to check prices, availability and book. No booking is made here. Discuss appropriate care with a qualified clinician.</p>}{["parwah","loosenup"].includes(product.slug)?<div className={styles.actions}><a className={styles.primary} href="#health-mode">{product.slug==="parwah"?"Start family health planning":"Start a two-minute break"}<ArrowRight size={18}/></a></div>:product.href?<div className={styles.actions}><a className={styles.primary} href={product.href}>{product.action}<ArrowRight size={18} aria-hidden="true"/></a></div>:<p>Use the free planning tool below.</p>}</section><HealthModes key={product.slug+"-mode"} slug={product.slug}/><ActivityTools key={product.slug+"-activity"} slug={product.slug}/><ConsumerTools key={product.slug} slug={product.slug}/></>:
+ section==="explore"?<ExploreExperience services={products.map(({slug,title,description,tag,features})=>({slug,title,description,tag,features}))}/>:
  download?<InstallPanel apk={apk} ipa={ipa} testflight={testflight} section={section}/>:
  section==="membership"?<><section className={styles.detail}><p className={styles.eyebrow}>Membership</p><h1>Care that grows with you.</h1><p>Browse available services for free. Paid classes and programmes are purchased on the official provider website; unified memberships are not available here yet.</p><Link className={styles.primary} href={base+"#explore"}>Explore available experiences</Link></section><div className={styles.grid}>{plans.map(x=><article className={styles.card} key={x.name}><span className={styles.symbol}><Users aria-hidden="true"/></span><h2>{x.name}</h2><p>{x.detail}</p><span className={styles.tag}>Not available yet</span></article>)}</div></>:
  <HomeExperience services={products.map(({slug,title,description,tag})=>({slug,title,description,tag}))}/>}
  </main>
- <footer className={styles.footer}><Link href={base}>Website</Link><Link href={base+"/mobile"}>Mobile web</Link><Link href={get}>Downloads</Link><Link href={base+"/membership"}>Membership</Link></footer>
+ <footer className={styles.footer}><Link href={base}>Website</Link><Link href="/explore">Explore all services</Link><Link href={base+"/mobile"}>Mobile web</Link><Link href={get}>Downloads</Link><Link href={base+"/membership"}>Membership</Link></footer>
  <nav className={styles.mobileNav} aria-label="Mobile navigation">{renderNav()}</nav>
  </div>;
 }
