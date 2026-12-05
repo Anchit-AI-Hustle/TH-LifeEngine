@@ -14,10 +14,12 @@ export const pastRaces=[
 ] as const;
 export function raceDate(date:string){return new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Kolkata"}).format(new Date(date+"T00:00:00+05:30"))}
 export function upcomingRaces(now=new Date()){const today=new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit",timeZone:"Asia/Kolkata"}).format(now);return raceEditions.filter(r=>r.date>=today)}
+export const yogaImage=(id:number)=>"https://static.toiimg.com/photo/imgsize-12345%2Cmsid-"+id+"/"+id+".jpg";
+export const runPhoto={url:"https://static.toiimg.com/thumb/msid-130642893%2Cimgsize-838452%2Cwidth-400%2Cheight-225%2Cresizemode-4/left-to-right-shivpratap-prajapati-shubham-kumar-and-anil-jindal.jpg",source:"https://timesofindia.indiatimes.com/india/experience-meets-performance-in-3039-age-group-10k-mens-category/articleshow/130642868.cms",caption:"Delhi 2026 · 10K race highlights"};
 export const yogaPrograms=[
- {slug:"daily-asana",name:"Daily Yoga Asana Sessions",teacher:"Apurva & Shynee",description:"Daily guided asana practice focused on flexibility and strength.",source:yogaSource},
- {slug:"pranayama",name:"Weekly Pranayama & Meditation",teacher:"The Yoga Institute",description:"Guided breathwork and meditation.",source:yogaSource},
- {slug:"mobility",name:"Joint Health & Mobility Bootcamp",teacher:"The Yoga Institute",description:"Guided mobility and posture practice.",source:yogaSource},
- {slug:"nutrition",name:"Holistic Nutrition & Mindful Eating for Weight Loss",teacher:"The Yoga Institute",description:"Mindful eating and sustainable habits.",source:yogaSource},
- {slug:"meditation",name:"Masterclass on Yogic Meditation & Inner Healing",teacher:"Yogacharya Surakshit Goswami",description:"Explore the official yogic meditation masterclass.",source:yogaSource}
+ {slug:"daily-asana",name:"Daily Yoga Asana Sessions",teacher:"Apurva & Shynee",description:"Daily guided asana practice focused on flexibility and strength.",image:yogaImage(121644504),source:yogaSource},
+ {slug:"pranayama",name:"Weekly Pranayama & Meditation",teacher:"The Yoga Institute",description:"Guided breathwork and meditation.",image:yogaImage(121644509),source:yogaSource},
+ {slug:"mobility",name:"Joint Health & Mobility Bootcamp",teacher:"The Yoga Institute",description:"Guided mobility and posture practice.",image:yogaImage(121644507),source:yogaSource},
+ {slug:"nutrition",name:"Holistic Nutrition & Mindful Eating for Weight Loss",teacher:"The Yoga Institute",description:"Mindful eating and sustainable habits.",image:yogaImage(121644506),source:yogaSource},
+ {slug:"meditation",name:"Masterclass on Yogic Meditation & Inner Healing",teacher:"Yogacharya Surakshit Goswami",description:"Explore the official yogic meditation masterclass.",image:yogaImage(121644505),source:yogaSource}
 ] as const;
