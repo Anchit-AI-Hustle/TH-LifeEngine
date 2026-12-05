@@ -421,3 +421,14 @@
 .shell .header{max-width:100%;box-sizing:border-box}
 .shell .storyCard,.shell .modeAction,.shell .installCard,.shell .exploreTile{overflow-wrap:break-word;word-break:normal}
 @media(max-width:599px){.shell .utility,.shell .detail,.shell .modePanel{width:100%;max-width:100%}.shell .programDetailImage{aspect-ratio:16/10}}
+
+/* Motion is part of the visual hierarchy, not another duplicate action widget. */
+.wellnessStage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:28px;padding:clamp(18px,3vw,32px);margin:0 0 var(--th-section);background:linear-gradient(125deg,#fffdf9,#f2e7df);border:1px solid #e6d5ca;border-radius:24px;overflow:hidden}
+.stageIntro{min-width:0}.stageIntro h2{font-family:Georgia,serif;font-size:clamp(29px,4.4vw,54px);letter-spacing:-.055em;line-height:1.03;margin:0 0 14px}.stageIntro>p:not(.eyebrow){font-size:15px;line-height:1.6;color:var(--muted);max-width:38ch}
+.motionHeading{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px}.motionHeading h2{flex:1;margin:0!important;min-width:0;overflow-wrap:normal}.motionHeading>[data-wellness-motion]{flex:0 1 34%;min-width:74px}
+.flagshipBody .motionHeading+p{margin-top:4px}.supportMotion{width:100%;margin:0 0 16px}.supportMotion [data-wellness-motion]{max-width:100%}
+.serviceVisualPair{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:stretch;gap:12px;min-width:0}
+.serviceVisualPair>.serviceLandingArt{aspect-ratio:auto;height:100%;min-height:190px;max-height:none}.serviceVisualPair>[data-wellness-motion]{display:grid;align-items:center}
+.exploreMotionAccent{display:flex;justify-content:flex-end;margin:0 0 6px}
+@media(max-width:767px){.wellnessStage{grid-template-columns:minmax(0,1fr);gap:12px;padding:16px;border-radius:18px}.stageIntro h2{font-size:30px}.stageIntro h2 br{display:none}.stageIntro>p:not(.eyebrow){font-size:13px;margin-bottom:0}.motionHeading h2{font-size:30px}.serviceVisualPair{grid-template-columns:minmax(0,1fr) minmax(0,.65fr);gap:8px}.serviceVisualPair>.serviceLandingArt{min-height:100px}.serviceVisualPair>[data-wellness-motion]{border-radius:12px}.supportMotion{margin-bottom:12px}}
+@media(max-width:359px){.motionHeading h2{font-size:25px}.serviceVisualPair{grid-template-columns:minmax(0,1fr)}.serviceVisualPair>.serviceLandingArt{aspect-ratio:16/9}.serviceVisualPair>[data-wellness-motion]{max-height:120px}}
