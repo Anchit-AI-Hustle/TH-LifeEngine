@@ -41,7 +41,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect('https://github.com/Anchit-AI-Hustle/TH-LifeEngine/releases/download/times-health-preview/' + file, 307);
   }
   if (conceptHost && !conceptPath && !pathname.startsWith('/_next/')) {
-    const aliases = ['/', '/mobile', '/get', '/install', '/download', '/ios', '/android', '/membership'];
+    const aliases = ['/', '/mobile', '/get', '/install', '/download', '/ios', '/android', '/membership', '/explore'];
     if (aliases.includes(pathname)) {
       const url = request.nextUrl.clone();
       url.pathname = pathname === '/' ? '/times-health' : '/times-health' + pathname;
