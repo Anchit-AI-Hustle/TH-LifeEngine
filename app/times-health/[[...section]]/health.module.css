@@ -399,3 +399,16 @@
 @media(max-width:359px){.header .wordmarkText{font-size:22px}.installTopCTA{gap:5px;padding-right:8px}.installOrbit{width:29px;height:29px}}
 @media(display-mode:standalone){.installTopCTA{display:none!important}}
 @media print{.installTopCTA{display:none!important}}
+
+/* Race catalogue: semantic rows instead of auto-placing text in the icon column. */
+.shell .raceGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;min-width:0;margin:16px 0 28px}
+.shell .raceTile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0;width:100%;padding:18px;text-align:left;overflow-wrap:normal;word-break:normal;white-space:normal}
+.raceCardHeader{display:flex;align-items:center;gap:8px;width:100%;min-width:0;font-size:13px;color:#263e5f;line-height:1.4;font-weight:650}.raceCardHeader svg{flex:none}
+.shell .raceTile h3{font-size:21px;line-height:1.25;letter-spacing:-.025em;margin:0;max-width:100%;overflow-wrap:normal;word-break:normal}
+.shell .raceTile .raceCountdown{display:inline-flex;align-items:center;max-width:100%;width:auto;min-width:0;min-height:28px;font-size:12px;line-height:1.3;white-space:nowrap;word-break:normal;overflow-wrap:normal;background:#e9eef5;color:#263e5f;border-radius:999px;padding:5px 10px;font-weight:700}
+.shell .raceTile .raceDistances{font-size:14px;line-height:1.5;margin:0;color:#59616c;overflow-wrap:normal;word-break:normal}
+.shell .raceTile .raceCardAction{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;margin-top:auto;font-size:14px;line-height:1.35;overflow-wrap:normal;word-break:normal}.raceCardAction svg{flex:none}
+.shell,.shell main,.shell .utility,.shell .detail,.shell .programGrid,.shell .program{min-width:0;max-width:100%;box-sizing:border-box}
+.shell .program small{line-height:1.45;word-break:normal;overflow-wrap:normal}
+@media(max-width:899px){.shell .raceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:599px){.shell .raceGrid{grid-template-columns:minmax(0,1fr)}.shell .raceTile{padding:16px;gap:8px}.shell .raceTile .raceCardAction{min-height:44px}.shell .utility{padding-inline:16px}.shell .programGrid{grid-template-columns:minmax(0,1fr)}.shell .mobileNav{grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:100vw;box-sizing:border-box}.shell .mobileNav a{min-width:0;white-space:nowrap}}
