@@ -20,6 +20,8 @@ function generatePlanId(): string {
 
 export async function POST(req: Request) {
   try {
+    const uid = await currentUserId();
+    if (!uid) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
     const body = await req.json();
 
     // Validate required fields
@@ -53,7 +55,7 @@ export async function POST(req: Request) {
     const plan_id = generatePlanId();
 
     // Store the plan, tagged with its account: this store is shared by everyone on this server.
-    store.push({ plan_id, plan, ownerId: await currentUserId() });
+    store.push({ plan_id, plan, ownerId: uid });
 
     const response: PlanPostResponse = {
       ok: true,
@@ -61,8 +63,8 @@ export async function POST(req: Request) {
     };
 
     return NextResponse.json(response, { status: 201 });
-  } catch (error) {
-    console.error("Error storing plan:", error);
+  } catch {
+    console.error("Error storing plan");
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
