@@ -21,3 +21,11 @@
 @keyframes spatialDrift{0%,100%{translate:0 0}50%{translate:8px -5px}}@keyframes spatialGlow{0%,100%{opacity:.35;scale:1}50%{opacity:.6;scale:1.07}}
 @media(prefers-reduced-motion:no-preference){.motion[data-running=true] .stageDepth span{animation:spatialGlow 4.8s ease-in-out infinite}.motion[data-running=true] .stageForeground span{animation:spatialDrift 3.7s ease-in-out infinite}.motion[data-running=true] .stageForeground span+span{animation-delay:-1.8s}.motion[data-variant=accent][data-running=true] .stageDepth span,.motion[data-variant=accent][data-running=true] .stageForeground span{animation-iteration-count:2}}
 @media(prefers-reduced-motion:reduce){.stageDepth,.stageForeground{transform:none!important;animation:none!important;transition:none!important}}
+
+/* Full service scenes: larger spatial depth, moving light and a visible foreground. */
+.motion[data-variant=scene]{background:radial-gradient(ellipse at 40% 15%,#fff 0,transparent 52%),linear-gradient(135deg,var(--scene-bg),color-mix(in srgb,var(--scene-accent) 34%,var(--scene-bg)));box-shadow:0 14px 36px #243a3720}
+.motion[data-variant=scene] .scene{max-height:260px}
+.motion[data-variant=scene] .stageDepth::after{content:"";position:absolute;inset:-65% -55%;background:linear-gradient(115deg,transparent 38%,#ffffff80 48%,transparent 59%);pointer-events:none;transform:translateX(-35%)}
+@keyframes thSceneLight{0%,100%{transform:translateX(-35%)}50%{transform:translateX(35%)}}
+@media(prefers-reduced-motion:no-preference){.motion[data-variant=scene][data-running=true] .stageDepth::after{animation:thSceneLight 5s ease-in-out infinite}.motion[data-variant=scene][data-running=true] .stageForeground span{animation-duration:2.8s}.motion[data-variant=scene][data-running=true] .stageDepth span{animation-duration:3.5s}}
+@media(max-width:767px){.motion[data-variant=scene] .scene{max-height:205px}}
