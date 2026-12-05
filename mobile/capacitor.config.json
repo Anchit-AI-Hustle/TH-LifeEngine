@@ -12,5 +12,6 @@
   },
   "android": {
     "allowMixedContent": false
-  }
+  },
+  "appendUserAgent": "TimesHealthNative/1.0"
 }
