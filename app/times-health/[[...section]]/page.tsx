@@ -14,6 +14,7 @@ import GameGallery from "./GameGallery";
 import ActivityTools from "./ActivityTools";
 import RaceExperience from "./RaceExperience";
 import CommunityStories from "./CommunityStories";
+import InstallCTA from "./InstallCTA";
 import {raceEditions,raceDate,yogaPrograms,sourceVerifiedOn} from "./sourceCatalog";
 import type {Metadata} from "next";
 
@@ -195,7 +196,7 @@ const products = [
   }
 ];
 const icons = {yoga:Activity,run:Footprints,diagnostics:TestTube,checkups:ClipboardCheck,consultations:Stethoscope,parwah:HeartPulse,nutrition:Apple,recovery:Activity,loosenup:Heart,play:Dumbbell,pharmacy:Pill,coverage:ShieldCheck,lifeengine:CalendarDays};
-const nav = [{label:"Home",path:base,icon:Home},{label:"Yoga",path:base+"/yoga",icon:Activity},{label:"Run",path:base+"/run",icon:Footprints},{label:"Explore",path:"/explore",icon:Compass},{label:"Get app",path:get,icon:Download}];
+const nav = [{label:"Home",path:base,icon:Home},{label:"Yoga",path:base+"/yoga",icon:Activity},{label:"Run",path:base+"/run",icon:Footprints},{label:"Explore",path:"/explore",icon:Compass}];
 const plans = [{name:"Free",detail:"Essential wellness tools and basic family care."},{name:"Prime Individual",detail:"Personal wellness programmes."},{name:"Prime Family",detail:"Family wellness programmes."},{name:"Corporate",detail:"Workplace wellness programmes."}];
 export async function generateMetadata({params}:{params:Promise<{section?:string[]}>}):Promise<Metadata>{
  const route=(await params).section??[];const section=route[0]??"home";const race=section==="run"?raceEditions.find(r=>r.slug===route[1]):undefined;const programme=section==="yoga"?yogaPrograms.find(p=>p.slug===route[1]):undefined;const product=products.find(p=>p.slug===section);const downloading=["get","install","download","ios","android"].includes(section);
@@ -220,6 +221,7 @@ export default async function TimesHealth({params}:{params:Promise<{section?:str
  <header className={styles.header}>
  <Link href={base} className={styles.wordmark}><span className={styles.wordmarkText}>TimesHealth<span aria-hidden="true">+</span></span></Link>
  <nav className={styles.nav} aria-label="Primary navigation">{nav.map(({label,path})=><Link key={path} href={path} aria-current={current(path)}>{label}</Link>)}</nav>
+ <InstallCTA downloadPage={download}/>
  </header>
  <p className={styles.notice}>Independent preview · Not an official Times Internet service</p>
  <main id="main-content" tabIndex={-1} data-health-screen={section}><MotionExperience section={section}/>
