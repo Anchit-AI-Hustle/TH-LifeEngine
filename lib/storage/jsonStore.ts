@@ -116,6 +116,8 @@ export async function writeJson(key: string, value: unknown): Promise<void> {
   await put(key, JSON.stringify({ [POINTER_FIELD]: version }), {
     access: 'public',
     addRandomSuffix: false,
+    // Blob SDK v2 rejects an existing pathname unless overwrites are explicit.
+    allowOverwrite: true,
     contentType: `application/json; v=${version}`,
     cacheControlMaxAge: 60,
   });
