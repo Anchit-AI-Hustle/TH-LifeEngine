@@ -108,7 +108,7 @@ export type ProfileRow = {
   ui?: UiProfileSnapshot;
 };
 
-type PlanRow = {
+export type PlanRow = {
   planId: string;
   profileId: string;
   planName?: string; // e.g., "Plan for Anchit Tandon"
