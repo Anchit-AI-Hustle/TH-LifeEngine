@@ -6,12 +6,42 @@
 // keyed by an HMAC of the mobile number under AUTH_SECRET, and user data by a
 // random 128-bit account id. Only deleteAll() lists the store, and only
 // under one account's own prefix.
-import { BlobNotFoundError, del, head, list, put } from '@vercel/blob';
 import { randomBytes } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
 const useBlob = () => !!process.env.BLOB_READ_WRITE_TOKEN;
+
+// The Blob SDK is loaded only when a document is actually read or written, so a
+// Worker bundle that keeps its documents in KV never evaluates it at start-up.
+type BlobApi = typeof import('@vercel/blob');
+let blobApiPromise: Promise<BlobApi> | null = null;
+const blobApi = () => (blobApiPromise ??= import('@vercel/blob'));
+
+// Cloudflare Workers have no writable disk, so there the same documents live in
+// the Worker's KV namespace (binding LIFEENGINE_KV). Nothing else changes: the
+// keys are the same, and no caller can tell which backend answered.
+type KVBinding = {
+  get(key: string): Promise<string | null>;
+  put(key: string, value: string): Promise<void>;
+  delete(key: string): Promise<void>;
+  list(options: { prefix: string; cursor?: string }): Promise<{ keys: { name: string }[]; list_complete: boolean; cursor?: string }>;
+};
+let kvPromise: Promise<KVBinding | null> | null = null;
+const kvStore = () =>
+  (kvPromise ??= (async () => {
+    try {
+      const mod = (await import('@opennextjs/cloudflare')) as unknown as {
+        getCloudflareContext?: (opts?: { async?: boolean }) => unknown;
+      };
+      if (!mod.getCloudflareContext) return null;
+      const ctx = (await mod.getCloudflareContext({ async: true })) as { env?: Record<string, unknown> };
+      const binding = ctx?.env?.LIFEENGINE_KV;
+      return (binding as KVBinding | undefined) ?? null;
+    } catch {
+      return null;
+    }
+  })());
 
 const LOCAL_ROOT = process.env.LIFEENGINE_DATA_DIR
   ? process.env.LIFEENGINE_DATA_DIR
@@ -45,6 +75,7 @@ async function fetchBlob(url: string): Promise<Response> {
 }
 
 async function readBlob<T>(key: string, attempt = 0): Promise<T | null> {
+  const { head, BlobNotFoundError } = await blobApi();
   let meta;
   try {
     meta = await head(key);
@@ -74,6 +105,11 @@ async function readBlob<T>(key: string, attempt = 0): Promise<T | null> {
 
 export async function readJson<T>(key: string): Promise<T | null> {
   checkKey(key);
+  const kv = await kvStore();
+  if (kv) {
+    const raw = await kv.get(key);
+    return raw === null ? null : (JSON.parse(raw) as T);
+  }
   if (!useBlob()) {
     try {
       return JSON.parse(await fs.readFile(path.join(LOCAL_ROOT, key), 'utf-8')) as T;
@@ -88,6 +124,11 @@ export async function readJson<T>(key: string): Promise<T | null> {
 export async function writeJson(key: string, value: unknown): Promise<void> {
   checkKey(key);
   const body = JSON.stringify(value);
+  const kv = await kvStore();
+  if (kv) {
+    await kv.put(key, body);
+    return;
+  }
   if (!useBlob()) {
     const file = path.join(LOCAL_ROOT, key);
     await fs.mkdir(path.dirname(file), { recursive: true });
@@ -98,6 +139,7 @@ export async function writeJson(key: string, value: unknown): Promise<void> {
     return;
   }
 
+  const { head, put, del, BlobNotFoundError } = await blobApi();
   let previous: { origin: string; version: string } | null = null;
   try {
     const meta = await head(key);
@@ -140,6 +182,20 @@ const DELETABLE = [
 export async function deleteAll(prefix: string): Promise<number> {
   if (!DELETABLE.some((re) => re.test(prefix))) throw new Error(`refusing to delete ${prefix}`);
   if (process.env.VERCEL && !useBlob()) throw new Error('BLOB_READ_WRITE_TOKEN is not set on this deployment');
+  const kv = await kvStore();
+  if (kv) {
+    let kvCursor: string | undefined;
+    let kvRemoved = 0;
+    do {
+      const page = await kv.list({ prefix, cursor: kvCursor });
+      for (const entry of page.keys) {
+        await kv.delete(entry.name);
+        kvRemoved++;
+      }
+      kvCursor = page.list_complete ? undefined : page.cursor;
+    } while (kvCursor);
+    return kvRemoved;
+  }
 
   if (!useBlob()) {
     const trimmed = prefix.replace(/\/$/, '');
@@ -157,6 +213,7 @@ export async function deleteAll(prefix: string): Promise<number> {
     return matches.length;
   }
 
+  const { list, del } = await blobApi();
   let removed = 0;
   let cursor: string | undefined;
   do {
