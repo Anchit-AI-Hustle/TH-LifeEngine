@@ -9,9 +9,9 @@
   // Free-tier Gemini keys have no quota for the Pro models, so the generator
   // starts on Flash and falls back to Flash Lite instead of failing.
   "vars": {
-    "GEMINI_STANDARD_MODEL": "gemini-2.5-flash",
-    "GEMINI_FAST_MODEL": "gemini-2.5-flash-lite",
-    "GEMINI_FALLBACK_MODEL": "gemini-2.5-flash-lite"
+    "GEMINI_STANDARD_MODEL": "gemini-3.5-flash",
+    "GEMINI_FAST_MODEL": "gemini-3.5-flash-lite",
+    "GEMINI_FALLBACK_MODEL": "gemini-3.5-flash-lite"
   },
   "assets": {
     "directory": ".open-next/assets",
