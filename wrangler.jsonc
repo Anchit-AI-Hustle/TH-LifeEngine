@@ -1,0 +1,17 @@
+{
+  // TH+ LifeEngine on Cloudflare: Next.js built by OpenNext, documents kept in KV.
+  // This file is the source of truth for the deployment; the build no longer
+  // generates one, so the binding below reaches the Worker on every build.
+  "name": "th-lifeengine",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2024-09-24",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "kv_namespaces": [
+    { "binding": "LIFEENGINE_KV", "id": "7dab5b3e05fc4a53b493a1e9f3ac3ee0" }
+  ],
+  "observability": { "enabled": true }
+}
