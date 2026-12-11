@@ -1,15 +1,12 @@
 import { NextResponse } from "next/server";
 import type { LifeEnginePlan, PlanPostResponse } from "@/app/types/lifeengine";
 import { currentUserId } from "@/lib/auth";
+import { db } from "@/lib/utils/db";
+import type { PlanRow, StoredPlan } from "@/lib/utils/db";
 
-// Global in-memory store for plans (replace with DB in production)
-declare global {
-  var __PLANS__: { plan_id: string; plan: LifeEnginePlan; ownerId?: string | null }[] | undefined;
-}
-
-const store =
-  globalThis.__PLANS__ ?? (globalThis.__PLANS__ = []);
-
+// Plans are kept in the account's own document in the Worker's KV namespace
+// (lib/utils/db.ts -> lib/storage/jsonStore.ts). This route used to push them
+// into a globalThis array, which lasts only as long as one Worker instance.
 function generatePlanId(): string {
   return (
     "plan_" +
@@ -54,8 +51,19 @@ export async function POST(req: Request) {
     const plan: LifeEnginePlan = body;
     const plan_id = generatePlanId();
 
-    // Store the plan, tagged with its account: this store is shared by everyone on this server.
-    store.push({ plan_id, plan, ownerId: uid });
+    const row: PlanRow = {
+      planId: plan_id,
+      profileId: body.metadata.profile_id ?? "",
+      planName: `${Array.isArray(body.metadata.plan_type) ? body.metadata.plan_type.join(", ") : "life"} plan`,
+      days: Object.keys(body.weekly_schedule ?? {}).length,
+      confidence: 1,
+      warnings: [],
+      planJSON: plan as unknown as StoredPlan,
+      createdAt: new Date().toISOString(),
+      source: "custom-gpt",
+    };
+
+    await db.savePlan(row);
 
     const response: PlanPostResponse = {
       ok: true,
@@ -63,8 +71,8 @@ export async function POST(req: Request) {
     };
 
     return NextResponse.json(response, { status: 201 });
-  } catch {
-    console.error("Error storing plan");
+  } catch (error) {
+    console.error("Error storing plan", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
