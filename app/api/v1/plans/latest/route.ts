@@ -1,15 +1,11 @@
 import { NextResponse } from "next/server";
 import type { LifeEnginePlan } from "@/app/types/lifeengine";
 import { currentUserId } from "@/lib/auth";
+import { db } from "@/lib/utils/db";
 
-type StoredPlanItem = { plan_id: string; plan: LifeEnginePlan; ownerId?: string | null };
-
-// Access the global stores
-declare global {
-  var __PLANS__: StoredPlanItem[] | undefined;
-  var TH_PLANS: Map<string, any> | undefined;
-}
-
+// Reads the account's stored plans from KV (lib/utils/db.ts). This route used
+// to read two process-global stores, so a plan saved by one Worker instance was
+// invisible to the next request.
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
@@ -24,56 +20,29 @@ export async function GET(req: Request) {
       );
     }
 
-    // Both stores are shared by every account on this server: only the caller's plans count.
     const uid = await currentUserId();
     if (!uid) {
       return NextResponse.json({ error: "Not signed in" }, { status: 401 });
     }
 
-    // Check both storage systems
-    const v1Store: StoredPlanItem[] = globalThis.__PLANS__ ?? [];
-    const thPlansMap: Map<string, any> = globalThis.TH_PLANS ?? new Map();
-
-    // Collect all matching plans from both stores
-    const allMatchingPlans: any[] = [];
-
-    // From v1 store (__PLANS__)
-    const v1Matches = v1Store.filter(
-      (item) => item.ownerId === uid && item.plan?.metadata?.profile_id === profile_id
-    );
-    allMatchingPlans.push(...v1Matches.map((item) => ({
-      plan: item.plan,
-      timestamp: item.plan?.metadata?.timestamp || 0,
-      source: 'v1'
-    })));
-
-    // From TH_PLANS Map
-    for (const [planId, planData] of thPlansMap.entries()) {
-      if (planData.ownerId === uid && planData.profileId === profile_id) {
-        allMatchingPlans.push({
-          plan: planData.plan,
-          timestamp: new Date(planData.createdAt).getTime(),
-          source: 'th_plans',
-          planId
-        });
-      }
-    }
-
-    if (allMatchingPlans.length === 0) {
+    const rows = await db.listPlans(profile_id);
+    if (rows.length === 0) {
       return NextResponse.json(
         { error: `No plans found for profile_id: ${profile_id}. Try generating a plan first.` },
         { status: 404 }
       );
     }
 
-    // Sort by timestamp and return the most recent
-    allMatchingPlans.sort((a, b) => b.timestamp - a.timestamp);
-    const latestPlan = allMatchingPlans[0].plan;
+    const newest = rows.reduce((a, b) =>
+      (b.createdAt ?? "") > (a.createdAt ?? "") ? b : a
+    );
+    const latestPlan = newest.planJSON as unknown as LifeEnginePlan;
 
-
-    return NextResponse.json(latestPlan, { headers: { "Cache-Control": "private, no-store" } });
-  } catch {
-    console.error("Error fetching latest plan");
+    return NextResponse.json(latestPlan, {
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  } catch (error) {
+    console.error("Error fetching latest plan", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
