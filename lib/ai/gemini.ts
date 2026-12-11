@@ -4,7 +4,7 @@
 //
 // gemini-1.5-flash-8b, the old default, is no longer served by Google, so
 // every call that relied on it failed. Override with GEMINI_MODEL.
-export const GEMINI_LIGHT_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash-lite';
+export const GEMINI_LIGHT_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
 /**
  * The configured Gemini key, whichever of the names the deployment uses.
