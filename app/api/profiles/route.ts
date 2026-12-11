@@ -1,23 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
-import { getProfiles, saveProfile } from '@/lib/utils/store';
+import { db, NotSignedInError } from '@/lib/utils/db';
+import type { ProfileRow } from '@/lib/utils/db';
 import { createId } from '@/lib/utils/ids';
 import type { Profile } from '@/lib/domain/profile';
 
+// Profiles are kept in the account's own document in the Worker's KV namespace
+// (lib/utils/db.ts -> lib/storage/jsonStore.ts). This route used to call the
+// browser-local store, which answers [] and drops saves whenever there is no
+// window, so on the server it returned 200 and stored nothing.
 export async function GET() {
   if (supabase) {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*');
+    const { data, error } = await supabase.from('profiles').select('*');
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
     return NextResponse.json(data);
-  } else {
-    const profiles = getProfiles();
-    return NextResponse.json(profiles);
+  }
+
+  try {
+    return NextResponse.json(await db.getProfiles());
+  } catch (error) {
+    if (error instanceof NotSignedInError) {
+      return NextResponse.json({ error: 'Sign in first' }, { status: 401 });
+    }
+    throw error;
   }
 }
 
@@ -65,8 +74,16 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json(insertedData[0]);
-  } else {
-    saveProfile(profile);
-    return NextResponse.json(profile);
   }
+
+  try {
+    await db.saveProfile(profile as unknown as ProfileRow);
+  } catch (error) {
+    if (error instanceof NotSignedInError) {
+      return NextResponse.json({ error: 'Sign in first' }, { status: 401 });
+    }
+    throw error;
+  }
+
+  return NextResponse.json(profile);
 }
