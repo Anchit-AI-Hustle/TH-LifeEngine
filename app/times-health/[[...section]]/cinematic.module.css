@@ -1,0 +1,34 @@
+.cinema{position:absolute;inset:0;isolation:isolate;overflow:hidden;background:#182d3a;--scene-light:#bedbff;--scene-glow:#75aade;--scene-edge:#132c46}
+.cinema[data-cinematic-media=yoga]{--scene-light:#ffefc8;--scene-glow:#e8a478;--scene-edge:#673b38;background:#eddbcb}
+.camera{position:absolute;inset:0;display:grid;place-items:center;transform:scale(1);will-change:transform}
+.camera>[data-media-kind]{position:absolute;inset:0;width:100%;height:100%}
+.camera img{width:100%;height:100%;object-fit:cover;transform:none!important}
+.cinema[data-cinema-kind=art] .camera img{object-fit:contain!important}
+.atmosphere,.traces,.vignette{position:absolute;inset:0;pointer-events:none}
+.atmosphere{z-index:1;overflow:hidden;mix-blend-mode:screen}
+.atmosphere span{display:block;position:absolute;left:-55%;top:-45%;width:90%;height:185%;background:linear-gradient(105deg,transparent 25%,var(--scene-glow) 48%,var(--scene-light) 50%,transparent 73%);filter:blur(18px);opacity:.22;transform:rotate(-13deg)}
+.atmosphere span:nth-child(2){top:auto;bottom:-43%;left:55%;width:50%;height:90%;background:radial-gradient(ellipse,var(--scene-light),transparent 66%);filter:blur(14px);opacity:.28}
+.atmosphere span:nth-child(3){left:15%;top:10%;width:10%;height:10%;background:radial-gradient(circle,#fff,transparent 70%);filter:blur(2px);opacity:.55}
+.traces{width:100%;height:100%;z-index:2;color:var(--scene-light);opacity:.37;stroke-width:1.3;stroke-dasharray:75 680}
+.cinema[data-cinematic-media=run] .traces{opacity:.34;stroke-width:2;stroke-dasharray:60 120}
+.vignette{z-index:2;background:linear-gradient(0deg,#111c293d,transparent 24%),linear-gradient(90deg,#151a2014,transparent 22%,transparent 78%,#151a201a)}
+.control{position:absolute;right:10px;bottom:10px;z-index:5;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;border:1px solid #ffffff80;border-radius:50%;background:#182d3bd9;color:white;cursor:pointer;box-shadow:0 4px 14px #0003;backdrop-filter:blur(10px)}
+.control:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@keyframes cameraMove{0%,100%{transform:scale(1.015) translate(0,0)}50%{transform:scale(1.09) translate(-1.2%,1%)}}
+@keyframes artCamera{0%,100%{transform:scale(.965) translateY(0)}50%{transform:scale(1) translateY(-.5%)}}
+@keyframes lightSweep{0%{transform:translateX(-20%) rotate(-13deg);opacity:0}22%{opacity:.28}60%{opacity:.18}100%{transform:translateX(210%) rotate(-13deg);opacity:0}}
+@keyframes edgeGlow{50%{transform:translate(-12%,-13%) scale(1.3);opacity:.52}}
+@keyframes sparks{0%,100%{transform:translate(0,0) scale(.6);opacity:.05}45%{transform:translate(60px,22px) scale(1.4);opacity:.85}}
+@keyframes traceMove{to{stroke-dashoffset:-755}}
+@keyframes speedTrace{to{stroke-dashoffset:-360}}
+@media(prefers-reduced-motion:no-preference){
+.cinema .camera{animation:cameraMove 8s ease-in-out infinite paused}
+.cinema[data-cinema-kind=art] .camera{animation-name:artCamera}
+.atmosphere span:first-child{animation:lightSweep 6s ease-in-out infinite paused}
+.atmosphere span:nth-child(2){animation:edgeGlow 4s ease-in-out infinite paused}
+.atmosphere span:nth-child(3){animation:sparks 3.6s ease-in-out infinite paused}
+.traces{animation:traceMove 7s linear infinite paused}
+.cinema[data-cinematic-media=run] .traces{animation:speedTrace 1.7s linear infinite paused}
+.cinema[data-cinema-running=true] :is(.camera,.atmosphere span,.traces){animation-play-state:running}
+}
+@media(prefers-reduced-motion:reduce){.cinema *{animation:none!important;transform:none!important}.atmosphere,.traces{display:none}.control{display:none}}

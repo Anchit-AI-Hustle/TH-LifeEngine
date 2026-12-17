@@ -25,6 +25,32 @@ const PUBLIC_PREFIXES = ['/_next/'];
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // The new portfolio domain is deliberately isolated from the legacy healthcare
+  // backend until private storage and consent gates pass. Only public concept
+  // pages are served; no login, records, payments or health APIs on this host.
+  const conceptHost = request.nextUrl.hostname === 'times-health.anchit-tandon.com';
+  const conceptPath = pathname === '/times-health' || pathname.startsWith('/times-health/');
+  if (conceptHost && pathname === '/install/times-health.mobileconfig') return NextResponse.next();
+  if (conceptHost && pathname === '/times-health.mobileconfig') {
+    const url = request.nextUrl.clone();
+    url.pathname = '/install/times-health.mobileconfig';
+    return NextResponse.rewrite(url);
+  }
+  if (conceptHost && ['/download/times-health-android.apk','/download/times-health-ios.ipa'].includes(pathname)) {
+    const file = pathname.endsWith('.apk') ? 'times-health-preview.apk' : 'times-health-unsigned.ipa';
+    return NextResponse.redirect('https://github.com/Anchit-AI-Hustle/TH-LifeEngine/releases/download/times-health-preview/' + file, 307);
+  }
+  if (conceptHost && !conceptPath && !pathname.startsWith('/_next/')) {
+    const aliases = ['/', '/mobile', '/get', '/install', '/download', '/ios', '/android', '/membership', '/explore', '/case-study', '/deck'];
+    if (aliases.includes(pathname)) {
+      const url = request.nextUrl.clone();
+      url.pathname = pathname === '/' ? '/times-health' : '/times-health' + pathname;
+      return NextResponse.rewrite(url);
+    }
+    return new NextResponse('Not available on the portfolio concept site', { status: 404 });
+  }
+  if (conceptPath) return NextResponse.next();
+
   // Check if path is public
   const isPublicPath =
     PUBLIC_PATHS.some(path => pathname === path) ||
