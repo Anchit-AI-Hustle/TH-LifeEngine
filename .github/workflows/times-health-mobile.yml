@@ -1,0 +1,81 @@
+name: Times Health+ preview mobile builds
+on:
+  push:
+    branches: ["times-health-plus/security-foundation"]
+    paths: ["mobile/**", ".github/workflows/times-health-mobile.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: times-health-mobile-preview
+  cancel-in-progress: false
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+      - working-directory: mobile
+        run: |
+          npm install --no-audit --no-fund
+          npx cap add android
+          npx cap sync android
+          cd android
+          ./gradlew assembleDebug --no-daemon
+          cd ..
+          cp android/app/build/outputs/apk/debug/app-debug.apk times-health-preview.apk
+          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner" verify --print-certs times-health-preview.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: times-health-android-preview
+          path: mobile/times-health-preview.apk
+          if-no-files-found: error
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - working-directory: mobile
+        run: |
+          npm install --no-audit --no-fund
+          npx cap add ios --packagemanager SPM
+          npx cap sync ios
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/health-ios" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir -p Payload
+          cp -R "$RUNNER_TEMP/health-ios/Build/Products/Release-iphoneos/App.app" Payload/
+          /usr/bin/zip -qry times-health-unsigned.ipa Payload
+          unzip -t times-health-unsigned.ipa
+      - uses: actions/upload-artifact@v7
+        with:
+          name: times-health-ios-unsigned
+          path: mobile/times-health-unsigned.ipa
+          if-no-files-found: error
+  publish:
+    needs: [android, ios]
+    if: github.ref == 'refs/heads/times-health-plus/security-foundation'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: times-health-android-preview
+          path: release
+      - uses: actions/download-artifact@v7
+        with:
+          name: times-health-ios-unsigned
+          path: release
+      - working-directory: release
+        run: sha256sum times-health-preview.apk times-health-unsigned.ipa > SHA256SUMS.txt
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TAG=times-health-preview
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "Times Health+ mobile concept preview" --notes "Capacitor wrappers of the portfolio website; Android debug-signed for testing; iOS unsigned and requires signing. Not an official healthcare app. No production healthcare services."
+          gh release upload "$TAG" release/times-health-preview.apk release/times-health-unsigned.ipa release/SHA256SUMS.txt --clobber
