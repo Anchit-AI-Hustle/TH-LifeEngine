@@ -1,11 +1,11 @@
 # Cloudflare Worker Preview Isolation
 
-Cloudflare Workers Builds preview deployments are build-validation environments, not production replicas.
+**Current policy:** Cloudflare Workers Builds preview deployments are disabled for this Worker until an isolated preview KV namespace and fresh preview trigger are configured.
 
-- Preview Wrangler configuration must include a `previews` block so `wrangler preview` can run.
-- Preview builds use an empty preview binding set; they must not inherit production KV namespaces, secrets, or service credentials.
-- Production bindings remain configured on the production Worker and are deployed through the production build command.
-- Features requiring `LIFEENGINE_KV`, `AUTH_SECRET`, or the Gemini API key are not expected to work in an unconfigured preview. Do not add production credentials to a pull-request preview.
-- The GitHub build check validates the OpenNext bundle and preview deployment. It is not evidence that production secrets or live integrations are present in preview.
+- Production deployment remains enabled on the configured production branch.
+- Production bindings, including `LIFEENGINE_KV`, `AUTH_SECRET`, and the Gemini API key, remain on the production Worker only.
+- Do not copy production KV namespaces, secrets, or service credentials into pull-request previews.
+- The stored preview build template now includes the required `previews: {}` Wrangler block. It is not active while previews are disabled.
+- Re-enable previews only after a dedicated preview KV namespace is provisioned, the preview trigger is recreated with the updated template, and a test deployment confirms that it cannot access production data.
 
-This isolation is intentional: pull-request builds must not read or mutate production user data.
+The repository's CI and build-and-deploy checks continue to validate code, tests, and the production build. They do not claim that a pull-request preview is deployed or that preview-only integrations are live.
